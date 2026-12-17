@@ -3,10 +3,16 @@ import Image from "next/image";
 import {
   ArrowUpRight,
   Award,
+  Cloud,
+  Database,
   FileDown,
   Github,
   Linkedin,
   Mail,
+  Monitor,
+  Server,
+  Wrench,
+  type LucideIcon,
 } from "lucide-react";
 import { Nav } from "@/components/Nav";
 import { WorkGrid } from "@/components/WorkGrid";
@@ -50,30 +56,43 @@ const socials = [
   },
 ].filter(Boolean) as { href: string; label: string; Icon: typeof Github }[];
 
+const marqueeItems = Array.from(
+  new Set(technicalSkillsData.flatMap((g) => g.skills))
+);
+
+const skillIcons: Record<string, LucideIcon> = {
+  Backend: Server,
+  Frontend: Monitor,
+  Database: Database,
+  "Cloud & Hosting": Cloud,
+  "Tools & DevOps": Wrench,
+};
+
 function Section({
   id,
   num,
   title,
   lead,
   children,
-  className = "",
 }: {
   id: string;
   num: string;
   title: string;
   lead?: string;
   children: ReactNode;
-  className?: string;
 }) {
   return (
-    <section id={id} className={`border-t border-[var(--border)] py-16 sm:py-20 ${className}`}>
-      <div className="mb-10">
-        <p className="font-mono text-sm font-medium text-[var(--accent)]">{num}</p>
-        <h2 className="mt-1 font-serif text-2xl font-bold tracking-tight text-[var(--foreground)] sm:text-3xl">
+    <section id={id} className="border-t border-[var(--border)] py-16 sm:py-24">
+      <div className="reveal mb-10">
+        <p className="flex items-center gap-3 font-mono text-sm font-medium text-[var(--accent)]">
+          {num}
+          <span className="h-px w-10 bg-[var(--accent)]/40" aria-hidden="true" />
+        </p>
+        <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[var(--foreground)] sm:text-4xl">
           {title}
         </h2>
         {lead && (
-          <p className="mt-2 max-w-2xl text-base leading-relaxed text-[var(--foreground-secondary)]">
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--foreground-secondary)] sm:text-lg">
             {lead}
           </p>
         )}
@@ -94,13 +113,16 @@ export default function Home() {
       </a>
       <Nav />
 
-      <main id="main" className="mx-auto max-w-5xl px-6">
+      <main id="main">
         {/* ── Hero ── */}
-        <section id="top" className="pb-14 pt-14 sm:pb-16 sm:pt-24">
-          <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_260px] md:items-center md:gap-14">
+        <section
+          id="top"
+          className="relative mx-auto max-w-5xl px-6 pb-14 pt-14 sm:pb-16 sm:pt-24"
+        >
+          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
             <div className="animate-rise">
               {aboutMe.available && (
-                <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--foreground-secondary)]">
+                <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-sm font-medium text-[var(--foreground-secondary)] shadow-sm">
                   <span className="relative flex h-2 w-2" aria-hidden="true">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
@@ -108,56 +130,70 @@ export default function Home() {
                   Open to work
                 </p>
               )}
-              <h1 className="font-serif text-4xl font-bold leading-[1.08] tracking-tight text-[var(--foreground)] sm:text-5xl md:text-[3.4rem]">
+              <h1 className="font-serif text-5xl font-bold leading-[1.04] tracking-tight text-[var(--foreground)] sm:text-6xl lg:text-7xl">
                 {aboutMe.name}
               </h1>
-              <p className="mt-4 font-serif text-xl leading-snug text-[var(--foreground)] sm:text-2xl">
-                {aboutMe.headline}
+              <p className="mt-5 max-w-2xl font-serif text-2xl leading-snug text-[var(--foreground)] sm:text-[1.75rem]">
+                I build{" "}
+                <span className="text-[var(--accent)]">Laravel</span> backends and{" "}
+                <span className="text-[var(--accent)]">Next.js</span> frontends that
+                stay fast and maintainable.
               </p>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--foreground-secondary)]">
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--foreground-secondary)] sm:text-lg">
                 {aboutMe.description}
               </p>
               <p className="mt-4 font-mono text-xs uppercase tracking-widest text-[var(--foreground-tertiary)]">
                 {aboutMe.title}
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-9 flex flex-wrap items-center gap-3">
                 <a
                   href="#work"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-[var(--accent-contrast)] transition-colors hover:bg-[var(--accent-hover)]"
+                  className="group inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[var(--accent-contrast)] shadow-sm shadow-[var(--accent)]/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)]"
                 >
-                  View work <ArrowUpRight size={16} aria-hidden="true" />
+                  View work
+                  <ArrowUpRight
+                    size={16}
+                    className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </a>
                 {aboutMe.cvUrl && (
                   <a
                     href={aboutMe.cvUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-6 py-3.5 text-sm font-semibold text-[var(--foreground)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   >
                     <FileDown size={16} aria-hidden="true" /> Download CV
                   </a>
                 )}
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2">
-                {socials.map(({ href, label, Icon }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target={href.startsWith("http") ? "_blank" : undefined}
-                    rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--foreground-secondary)] transition-colors hover:text-[var(--accent)]"
-                  >
-                    <Icon size={16} aria-hidden="true" /> {label}
-                  </a>
-                ))}
+              <div className="mt-9 border-t border-[var(--border)] pt-6">
+                <p className="font-mono text-xs uppercase tracking-widest text-[var(--foreground-tertiary)]">
+                  Core stack
+                </p>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {aboutMe.coreStack.map((tech) => (
+                    <li
+                      key={tech}
+                      className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-sm font-medium text-[var(--foreground-secondary)]"
+                    >
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
 
             {aboutMe.imageUrl && (
-              <div className="order-first md:order-last">
-                <div className="relative aspect-[4/5] w-40 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] shadow-sm sm:w-52 md:w-full md:max-w-[260px]">
+              <div className="animate-rise relative isolate mx-auto w-56 sm:w-64 lg:mx-0 lg:w-full lg:max-w-[300px]">
+                <div
+                  aria-hidden="true"
+                  className="absolute -inset-3 -z-10 rotate-3 rounded-3xl bg-[var(--accent-soft)]"
+                />
+                <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] shadow-xl shadow-black/10">
                   <Image
                     src={aboutMe.imageUrl}
                     alt={aboutMe.name}
@@ -165,21 +201,31 @@ export default function Home() {
                     priority
                     placeholder="blur"
                     blurDataURL={BLUR_DATA_URL}
-                    sizes="(min-width: 768px) 260px, 208px"
+                    sizes="(min-width: 1024px) 300px, 256px"
                     className="object-cover"
                   />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"
+                  />
+                  <div className="absolute inset-x-3 bottom-3 flex items-center justify-between rounded-xl border border-white/10 bg-black/55 px-3.5 py-2.5 text-white backdrop-blur-md">
+                    <span className="font-serif text-lg font-bold leading-none">
+                      {experienceYears}+ yrs
+                    </span>
+                    <span className="text-xs text-white/80">Full-stack</span>
+                  </div>
                 </div>
               </div>
             )}
           </div>
 
-          <dl className="mt-14 grid grid-cols-3 gap-6 border-y border-[var(--border)] py-7">
+          <dl className="mt-16 grid grid-cols-3 gap-6 border-y border-[var(--border)] py-7">
             {stats.map((stat) => (
               <div key={stat.label}>
-                <dd className="font-serif text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
+                <dd className="font-serif text-3xl font-bold text-[var(--foreground)] sm:text-4xl">
                   {stat.value}
                 </dd>
-                <dt className="mt-1 text-xs uppercase tracking-wider text-[var(--foreground-tertiary)] sm:text-sm sm:normal-case sm:tracking-normal">
+                <dt className="mt-1 text-sm text-[var(--foreground-secondary)]">
                   {stat.label}
                 </dt>
               </div>
@@ -187,27 +233,47 @@ export default function Home() {
           </dl>
         </section>
 
-        {/* ── 01 Selected work ── */}
-        <Section
-          id="work"
-          num="01"
-          title="Selected work"
-          lead="Client sites, product experiences, and web applications I've designed and built."
-        >
-          <WorkGrid />
-        </Section>
-
-        {/* ── 02 Experience ── */}
-        <Section id="experience" num="02" title="Experience">
-          <ol className="space-y-12">
-            {experienceData.map((job) => (
-              <li
-                key={`${job.company}-${job.date}`}
-                className="grid gap-2 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-8"
+        {/* ── Tech strip ── */}
+        <div className="marquee relative overflow-hidden border-y border-[var(--border)] bg-[var(--surface)] py-4">
+          <div className="flex w-max animate-marquee">
+            {[...marqueeItems, ...marqueeItems].map((item, i) => (
+              <span
+                key={`${item}-${i}`}
+                aria-hidden={i >= marqueeItems.length}
+                className="flex shrink-0 items-center font-mono text-sm uppercase tracking-wider text-[var(--foreground-secondary)]"
               >
-                <p className="font-mono text-sm text-[var(--accent)] sm:pt-1">{job.date}</p>
-                <div>
-                  <h3 className="text-lg font-semibold leading-snug text-[var(--foreground)]">
+                <span
+                  aria-hidden="true"
+                  className="mx-5 h-1 w-1 rounded-full bg-[var(--accent)]"
+                />
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="mx-auto max-w-5xl px-6">
+          {/* ── 01 Selected work ── */}
+          <Section
+            id="work"
+            num="01"
+            title="Selected work"
+            lead="Client sites, product experiences, and web applications I've designed and built."
+          >
+            <WorkGrid />
+          </Section>
+
+          {/* ── 02 Experience ── */}
+          <Section id="experience" num="02" title="Experience">
+            <ol className="relative ml-1.5 space-y-12 border-l border-[var(--border)] pl-8">
+              {experienceData.map((job) => (
+                <li key={`${job.company}-${job.date}`} className="reveal relative">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-[40px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-[var(--accent)] bg-[var(--background)]"
+                  />
+                  <p className="font-mono text-sm text-[var(--accent)]">{job.date}</p>
+                  <h3 className="mt-2 text-xl font-semibold leading-snug text-[var(--foreground)]">
                     {job.title}
                     <span className="font-normal text-[var(--foreground-tertiary)]"> · </span>
                     {job.companyUrl ? (
@@ -218,176 +284,222 @@ export default function Home() {
                         className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
                       >
                         {job.company}
-                        <ArrowUpRight size={15} aria-hidden="true" />
+                        <ArrowUpRight size={16} aria-hidden="true" />
                       </a>
                     ) : (
                       <span className="text-[var(--foreground-secondary)]">{job.company}</span>
                     )}
                   </h3>
-                  <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-[var(--foreground-secondary)] marker:text-[var(--foreground-tertiary)]">
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-base leading-relaxed text-[var(--foreground-secondary)] marker:text-[var(--accent)]">
                     {job.description.map((line) => (
                       <li key={line}>{line}</li>
                     ))}
                   </ul>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </Section>
-
-        {/* ── 03 Skills ── */}
-        <Section
-          id="skills"
-          num="03"
-          title="Skills & tools"
-          lead="Technologies I reach for when building and shipping web applications."
-        >
-          <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
-            {technicalSkillsData.map((group) => (
-              <div key={group.category}>
-                <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--foreground-tertiary)]">
-                  {group.category}
-                </h3>
-                <ul className="flex flex-wrap gap-2">
-                  {group.skills.map((skill) => (
-                    <li
-                      key={skill}
-                      className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-sm text-[var(--foreground)]"
-                    >
-                      {skill}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </Section>
-
-        {/* ── 04 Certifications ── */}
-        {certificationData.length > 0 && (
-          <Section id="certifications" num="04" title="Certifications">
-            <div className="grid gap-4 sm:grid-cols-2">
-              {certificationData.map((cert) => (
-                <article
-                  key={cert.title}
-                  className="flex flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5"
-                >
-                  <p className="flex items-center gap-2 font-mono text-xs text-[var(--foreground-tertiary)]">
-                    <Award size={14} className="text-[var(--accent)]" aria-hidden="true" />
-                    {cert.issuer} · {cert.date}
-                  </p>
-                  <h3 className="mt-2 text-base font-semibold text-[var(--foreground)]">
-                    {cert.credentialUrl ? (
-                      <a
-                        href={cert.credentialUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-start gap-1 transition-colors hover:text-[var(--accent)]"
-                      >
-                        {cert.title}
-                        <ArrowUpRight size={15} className="mt-1 shrink-0" aria-hidden="true" />
-                      </a>
-                    ) : (
-                      cert.title
-                    )}
-                  </h3>
-                  {cert.shortDescription && (
-                    <p className="mt-2 text-sm leading-relaxed text-[var(--foreground-secondary)]">
-                      {cert.shortDescription}
-                    </p>
-                  )}
-                </article>
-              ))}
-            </div>
-          </Section>
-        )}
-
-        {/* ── 05 Education ── */}
-        {educationData.length > 0 && (
-          <Section id="education" num="05" title="Education">
-            <ul className="space-y-6">
-              {educationData.map((edu) => (
-                <li
-                  key={edu.institution}
-                  className="grid gap-2 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-8"
-                >
-                  <p className="font-mono text-sm text-[var(--accent)]">{edu.year}</p>
-                  <div>
-                    <h3 className="text-lg font-semibold text-[var(--foreground)]">
-                      {edu.institution}
-                    </h3>
-                    <p className="mt-1 text-[15px] text-[var(--foreground-secondary)]">
-                      {edu.degree}
-                    </p>
-                  </div>
                 </li>
               ))}
-            </ul>
+            </ol>
           </Section>
-        )}
 
-        {/* ── 06 Contact ── */}
-        <Section
-          id="contact"
-          num="06"
-          title="Let's work together"
-          lead="Have a project in mind, a role to fill, or just want to say hello? Send a message and I'll get back to you."
-        >
-          <div className="grid gap-10 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-14">
-            <div className="space-y-6">
-              {aboutMe.email && (
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--foreground-tertiary)]">
-                    Email
-                  </p>
-                  <a
-                    href={`mailto:${aboutMe.email}`}
-                    className="mt-1 inline-flex items-center gap-2 break-all text-lg font-medium text-[var(--accent)] hover:underline"
+          {/* ── 03 Skills ── */}
+          <Section
+            id="skills"
+            num="03"
+            title="Skills & tools"
+            lead="Technologies I reach for when building and shipping web applications."
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              {technicalSkillsData.map((group) => {
+                const Icon = skillIcons[group.category] ?? Server;
+                return (
+                  <div
+                    key={group.category}
+                    className="reveal rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors duration-300 hover:border-[var(--accent)]/50"
                   >
-                    <Mail size={18} aria-hidden="true" /> {aboutMe.email}
-                  </a>
-                </div>
-              )}
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--foreground-tertiary)]">
-                  Elsewhere
-                </p>
-                <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
-                  {socials
-                    .filter((s) => !s.href.startsWith("mailto:"))
-                    .map(({ href, label, Icon }) => (
-                      <a
-                        key={label}
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-[15px] font-medium text-[var(--foreground-secondary)] transition-colors hover:text-[var(--accent)]"
-                      >
-                        <Icon size={16} aria-hidden="true" /> {label}
-                      </a>
-                    ))}
-                </div>
-              </div>
-              {aboutMe.available && (
-                <p className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--foreground-secondary)]">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
-                  Currently open to new opportunities
-                </p>
-              )}
+                    <h3 className="flex items-center gap-2.5 text-sm font-semibold uppercase tracking-wider text-[var(--foreground)]">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                        <Icon size={16} aria-hidden="true" />
+                      </span>
+                      {group.category}
+                    </h3>
+                    <ul className="mt-4 flex flex-wrap gap-2">
+                      {group.skills.map((skill) => (
+                        <li
+                          key={skill}
+                          className="rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-1 text-sm text-[var(--foreground-secondary)] transition-colors duration-200 hover:border-[var(--accent)]/50 hover:text-[var(--foreground)]"
+                        >
+                          {skill}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
             </div>
-            <ContactForm />
-          </div>
-        </Section>
+          </Section>
+
+          {/* ── 04 Certifications ── */}
+          {certificationData.length > 0 && (
+            <Section id="certifications" num="04" title="Certifications">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {certificationData.map((cert) => (
+                  <article
+                    key={cert.title}
+                    className="reveal flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors duration-300 hover:border-[var(--accent)]/50"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="font-mono text-xs uppercase tracking-wider text-[var(--foreground-tertiary)]">
+                        {cert.issuer}
+                      </p>
+                      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                        <Award size={17} aria-hidden="true" />
+                      </span>
+                    </div>
+                    <h3 className="mt-3 text-lg font-semibold leading-snug text-[var(--foreground)]">
+                      {cert.credentialUrl ? (
+                        <a
+                          href={cert.credentialUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-start gap-1.5 transition-colors hover:text-[var(--accent)]"
+                        >
+                          {cert.title}
+                          <ArrowUpRight size={16} className="mt-1 shrink-0" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        cert.title
+                      )}
+                    </h3>
+                    <p className="mt-1 font-mono text-xs text-[var(--foreground-tertiary)]">
+                      {cert.date}
+                    </p>
+                    {cert.shortDescription && (
+                      <p className="mt-3 text-sm leading-relaxed text-[var(--foreground-secondary)]">
+                        {cert.shortDescription}
+                      </p>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </Section>
+          )}
+
+          {/* ── 05 Education ── */}
+          {educationData.length > 0 && (
+            <Section id="education" num="05" title="Education">
+              <ul className="space-y-6">
+                {educationData.map((edu) => (
+                  <li
+                    key={edu.institution}
+                    className="reveal grid gap-2 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-baseline sm:gap-8"
+                  >
+                    <p className="font-mono text-sm text-[var(--accent)]">{edu.year}</p>
+                    <div>
+                      <h3 className="text-xl font-semibold text-[var(--foreground)]">
+                        {edu.institution}
+                      </h3>
+                      <p className="mt-1 text-base text-[var(--foreground-secondary)]">
+                        {edu.degree}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          {/* ── 06 Contact ── */}
+          <Section
+            id="contact"
+            num="06"
+            title="Let's work together"
+            lead="Have a project in mind, a role to fill, or just want to say hello? Send a message and I'll get back to you."
+          >
+            <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14">
+              <div className="reveal space-y-8">
+                {aboutMe.email && (
+                  <div>
+                    <p className="font-mono text-xs uppercase tracking-widest text-[var(--foreground-tertiary)]">
+                      Email
+                    </p>
+                    <a
+                      href={`mailto:${aboutMe.email}`}
+                      className="mt-2 inline-block break-all font-serif text-2xl font-bold text-[var(--foreground)] underline decoration-[var(--accent)] decoration-2 underline-offset-[6px] transition-colors hover:text-[var(--accent)]"
+                    >
+                      {aboutMe.email}
+                    </a>
+                  </div>
+                )}
+                <div>
+                  <p className="font-mono text-xs uppercase tracking-widest text-[var(--foreground-tertiary)]">
+                    Elsewhere
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    {socials
+                      .filter((s) => !s.href.startsWith("mailto:"))
+                      .map(({ href, label, Icon }) => (
+                        <a
+                          key={label}
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--foreground-secondary)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                        >
+                          <Icon size={16} aria-hidden="true" /> {label}
+                        </a>
+                      ))}
+                  </div>
+                </div>
+                {aboutMe.available && (
+                  <p className="inline-flex items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--foreground-secondary)]">
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500"
+                      aria-hidden="true"
+                    />
+                    Currently open to new opportunities
+                  </p>
+                )}
+              </div>
+              <div className="reveal rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8">
+                <ContactForm />
+              </div>
+            </div>
+          </Section>
+        </div>
       </main>
 
       <footer className="mt-8 border-t border-[var(--border)]">
-        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-6 py-8 text-sm text-[var(--foreground-tertiary)] sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {new Date().getFullYear()} {aboutMe.name}. Built with Next.js &amp; Tailwind CSS.
-          </p>
-          <a href="#top" className="transition-colors hover:text-[var(--accent)]">
-            Back to top ↑
-          </a>
+        <div className="mx-auto flex max-w-5xl flex-col gap-5 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <a
+              href="#top"
+              className="font-mono text-sm font-semibold tracking-widest text-[var(--foreground)]"
+            >
+              NICK<span className="text-[var(--accent)]">DEVS</span>
+            </a>
+            <p className="mt-1.5 text-sm text-[var(--foreground-tertiary)]">
+              © {new Date().getFullYear()} {aboutMe.name}. Built with Next.js &amp; Tailwind CSS.
+            </p>
+          </div>
+          <div className="flex items-center gap-4">
+            {socials.map(({ href, label, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target={href.startsWith("http") ? "_blank" : undefined}
+                rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                aria-label={label}
+                className="rounded-lg p-2 text-[var(--foreground-tertiary)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--accent)]"
+              >
+                <Icon size={18} aria-hidden="true" />
+              </a>
+            ))}
+            <a
+              href="#top"
+              className="ml-2 text-sm text-[var(--foreground-tertiary)] transition-colors hover:text-[var(--accent)]"
+            >
+              Back to top ↑
+            </a>
+          </div>
         </div>
       </footer>
     </>

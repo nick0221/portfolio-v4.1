@@ -13,7 +13,9 @@ export function Nav() {
   const { toggleTheme } = useTheme();
   const [active, setActive] = useState<string>("");
   const [open, setOpen] = useState(false);
+  const [progress, setProgress] = useState(0);
 
+  // Scrollspy
   useEffect(() => {
     const sections = links
       .map((l) => document.getElementById(l.id))
@@ -31,6 +33,24 @@ export function Nav() {
     );
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
+  }, []);
+
+  // Reading progress bar
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        setProgress(max > 0 ? Math.min(window.scrollY / max, 1) : 0);
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (
@@ -52,10 +72,10 @@ export function Nav() {
               key={link.id}
               href={`#${link.id}`}
               aria-current={active === link.id ? "true" : undefined}
-              className={`text-sm transition-colors hover:text-[var(--foreground)] ${
+              className={`relative py-1 text-sm transition-colors after:absolute after:-bottom-0.5 after:left-0 after:h-px after:bg-[var(--accent)] after:transition-all after:duration-300 hover:text-[var(--foreground)] hover:after:w-full ${
                 active === link.id
-                  ? "text-[var(--accent)]"
-                  : "text-[var(--foreground-secondary)]"
+                  ? "text-[var(--accent)] after:w-full"
+                  : "text-[var(--foreground-secondary)] after:w-0"
               }`}
             >
               {link.label}
@@ -63,7 +83,7 @@ export function Nav() {
           ))}
           <a
             href="#contact"
-            className="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-contrast)] transition-colors hover:bg-[var(--accent-hover)]"
+            className="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-contrast)] transition-all hover:-translate-y-0.5 hover:bg-[var(--accent-hover)]"
           >
             Get in touch
           </a>
@@ -90,6 +110,12 @@ export function Nav() {
           </button>
         </div>
       </nav>
+
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-[-1px] h-[2px] origin-left bg-[var(--accent)] transition-transform duration-150 ease-out"
+        style={{ transform: `scaleX(${progress})` }}
+      />
 
       {open && (
         <div className="border-t border-[var(--border)] bg-[var(--background)] px-6 py-4 md:hidden">

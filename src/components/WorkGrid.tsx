@@ -15,6 +15,7 @@ const GalleryModal = dynamic(
 
 const featured = portfolioData.filter((p) => p.featured);
 const archive = portfolioData.filter((p) => !p.featured);
+const [lead, ...rest] = featured;
 
 function ProjectLinks({
   project,
@@ -32,9 +33,14 @@ function ProjectLinks({
           href={project.projectUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]"
+          className="group/link inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]"
         >
-          Live demo <ExternalLink size={14} aria-hidden="true" />
+          Live demo
+          <ExternalLink
+            size={14}
+            className="transition-transform duration-200 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5"
+            aria-hidden="true"
+          />
         </a>
       )}
       {project.codeUrl && (
@@ -56,100 +62,197 @@ function ProjectLinks({
   );
 }
 
+function Cover({
+  project,
+  ratio,
+  sizes,
+  priority = false,
+}: {
+  project: Portfolio;
+  ratio: string;
+  sizes: string;
+  priority?: boolean;
+}) {
+  if (!project.imageUrl) return null;
+  return (
+    <div
+      className={`relative ${ratio} overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)]`}
+    >
+      <Image
+        src={project.imageUrl}
+        alt={project.title}
+        fill
+        priority={priority}
+        placeholder="blur"
+        blurDataURL={BLUR_DATA_URL}
+        sizes={sizes}
+        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+      />
+      {project.projectUrl && (
+        <span className="pointer-events-none absolute bottom-4 left-4 inline-flex translate-y-2 items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-neutral-900 opacity-0 shadow-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+          Visit live site <ArrowUpRight size={14} aria-hidden="true" />
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function WorkGrid() {
   const [gallery, setGallery] = useState<Portfolio | null>(null);
 
   return (
     <>
-      {/* Selected work */}
-      <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2">
-        {featured.map((project) => (
-          <article key={project.title} className="group flex flex-col">
-            {project.imageUrl && (
-              <div className="relative mb-5 aspect-[16/10] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]">
-                <Image
-                  src={project.imageUrl}
-                  alt={project.title}
-                  fill
-                  placeholder="blur"
-                  blurDataURL={BLUR_DATA_URL}
-                  sizes="(min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
+      {/* Lead project — full width */}
+      {lead && (
+        <div className="reveal">
+          <article className="group">
+            <Cover
+              project={lead}
+              ratio="aspect-[16/10] sm:aspect-[16/9]"
+              sizes="(min-width: 1024px) 960px, 100vw"
+              priority
+            />
+            <div className="mt-6 grid gap-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-10">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
+                  Featured project
+                </p>
+                <h3 className="mt-2 font-serif text-2xl font-bold leading-snug text-[var(--foreground)] sm:text-3xl">
+                  {lead.projectUrl ? (
+                    <a
+                      href={lead.projectUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-start gap-2 transition-colors hover:text-[var(--accent)]"
+                    >
+                      {lead.title}
+                      <ArrowUpRight size={22} className="mt-1.5 shrink-0" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    lead.title
+                  )}
+                </h3>
+                {lead.technologies && lead.technologies.length > 0 && (
+                  <p className="mt-3 font-mono text-xs leading-relaxed text-[var(--foreground-tertiary)]">
+                    {lead.technologies.join(" · ")}
+                  </p>
+                )}
+                <div className="mt-4">
+                  <ProjectLinks project={lead} onGallery={() => setGallery(lead)} />
+                </div>
               </div>
-            )}
-            <h3 className="font-serif text-xl font-semibold leading-snug text-[var(--foreground)]">
-              {project.projectUrl ? (
-                <a
-                  href={project.projectUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-start gap-1.5 transition-colors hover:text-[var(--accent)]"
-                >
-                  {project.title}
-                  <ArrowUpRight size={18} className="mt-1 shrink-0" aria-hidden="true" />
-                </a>
-              ) : (
-                project.title
-              )}
-            </h3>
-            <p className="mt-2 text-[15px] leading-relaxed text-[var(--foreground-secondary)]">
-              {project.description}
-            </p>
-            {project.technologies && project.technologies.length > 0 && (
-              <p className="mt-4 font-mono text-xs leading-relaxed text-[var(--foreground-tertiary)]">
-                {project.technologies.join(" · ")}
+              <p className="text-base leading-relaxed text-[var(--foreground-secondary)] sm:text-lg">
+                {lead.description}
               </p>
-            )}
-            <div className="mt-4 pt-0">
-              <ProjectLinks project={project} onGallery={() => setGallery(project)} />
             </div>
           </article>
-        ))}
-      </div>
+        </div>
+      )}
+
+      {/* Remaining featured projects */}
+      {rest.length > 0 && (
+        <div className="mt-16 grid gap-x-8 gap-y-14 sm:mt-20 sm:grid-cols-2">
+          {rest.map((project, i) => (
+            <div key={project.title} className="reveal">
+              <article className="group flex h-full flex-col transition-transform duration-300 hover:-translate-y-1">
+                <Cover
+                  project={project}
+                  ratio="aspect-[16/10]"
+                  sizes="(min-width: 640px) 50vw, 100vw"
+                  priority={i === 0}
+                />
+                <h3 className="mt-5 font-serif text-xl font-semibold leading-snug text-[var(--foreground)]">
+                  {project.projectUrl ? (
+                    <a
+                      href={project.projectUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-start gap-1.5 transition-colors hover:text-[var(--accent)]"
+                    >
+                      {project.title}
+                      <ArrowUpRight size={18} className="mt-1 shrink-0" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    project.title
+                  )}
+                </h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-[var(--foreground-secondary)]">
+                  {project.description}
+                </p>
+                {project.technologies && project.technologies.length > 0 && (
+                  <p className="mt-4 font-mono text-xs leading-relaxed text-[var(--foreground-tertiary)]">
+                    {project.technologies.join(" · ")}
+                  </p>
+                )}
+                <div className="mt-4">
+                  <ProjectLinks project={project} onGallery={() => setGallery(project)} />
+                </div>
+              </article>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Archive */}
       {archive.length > 0 && (
         <div className="mt-20">
-          <h3 className="font-serif text-xl font-semibold text-[var(--foreground)]">
-            More projects
-          </h3>
-          <p className="mt-1 text-sm text-[var(--foreground-secondary)]">
-            Earlier work, client systems, and internal tools.
-          </p>
+          <div className="reveal">
+            <h3 className="font-serif text-xl font-semibold text-[var(--foreground)]">
+              More projects
+            </h3>
+            <p className="mt-1 text-sm text-[var(--foreground-secondary)]">
+              Earlier work, client systems, and internal tools.
+            </p>
+          </div>
           <ul className="mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]">
             {archive.map((project) => (
-              <li
-                key={project.title}
-                className="grid gap-3 py-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-8"
-              >
-                <div className="min-w-0">
-                  <h4 className="text-base font-semibold text-[var(--foreground)]">
-                    {project.projectUrl ? (
-                      <a
-                        href={project.projectUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 transition-colors hover:text-[var(--accent)]"
-                      >
-                        {project.title}
-                        <ArrowUpRight size={15} aria-hidden="true" />
-                      </a>
-                    ) : (
-                      project.title
-                    )}
-                  </h4>
-                  <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-[var(--foreground-secondary)]">
-                    {project.description}
-                  </p>
-                  {project.technologies && project.technologies.length > 0 && (
-                    <p className="mt-2 font-mono text-xs leading-relaxed text-[var(--foreground-tertiary)]">
-                      {project.technologies.join(" · ")}
-                    </p>
+              <li key={project.title} className="reveal">
+                <div className="group -mx-4 grid gap-4 rounded-xl px-4 py-5 transition-colors duration-200 hover:bg-[var(--surface-muted)] sm:grid-cols-[72px_minmax(0,1fr)_auto] sm:items-start sm:gap-5">
+                  {project.imageUrl && (
+                    <div className="relative hidden h-[72px] w-[72px] shrink-0 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] sm:block">
+                      <Image
+                        src={project.imageUrl}
+                        alt=""
+                        fill
+                        placeholder="blur"
+                        blurDataURL={BLUR_DATA_URL}
+                        sizes="72px"
+                        className="object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                    </div>
                   )}
-                </div>
-                <div className="sm:pt-1">
-                  <ProjectLinks project={project} onGallery={() => setGallery(project)} />
+                  <div className="min-w-0">
+                    <h4 className="text-base font-semibold text-[var(--foreground)]">
+                      {project.projectUrl ? (
+                        <a
+                          href={project.projectUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 transition-colors hover:text-[var(--accent)]"
+                        >
+                          {project.title}
+                          <ArrowUpRight size={15} aria-hidden="true" />
+                        </a>
+                      ) : (
+                        project.title
+                      )}
+                    </h4>
+                    <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-[var(--foreground-secondary)]">
+                      {project.description}
+                    </p>
+                    {project.technologies && project.technologies.length > 0 && (
+                      <p className="mt-2 font-mono text-xs leading-relaxed text-[var(--foreground-tertiary)]">
+                        {project.technologies.join(" · ")}
+                      </p>
+                    )}
+                  </div>
+                  <div className="sm:pt-1">
+                    <ProjectLinks project={project} onGallery={() => setGallery(project)} />
+                  </div>
                 </div>
               </li>
             ))}
