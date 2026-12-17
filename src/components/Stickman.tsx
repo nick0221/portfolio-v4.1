@@ -4,8 +4,20 @@ import { useEffect, useRef, useState } from "react";
 
 const LINES = ["hi!", "psst…", "over here!", "nice site!", "click me!", "scroll on ↓"];
 const POKE_LINES = ["hey!", "boing!", "haha!", "careful!"];
+const DRAG_LINES = ["whoa!", "put me down!", "wheee!", "where are we going?"];
+const STARTLE_LINES = ["eek!", "hey!", "over here!", "catch me!"];
+const SECTION_LINES: Record<string, string> = {
+  top: "back to the top!",
+  work: "ooh, check these out!",
+  experience: "years of shipping!",
+  skills: "full stack, huh?",
+  certifications: "so many badges!",
+  education: "back to school?",
+  contact: "say hi! don't be shy.",
+};
+const REACT_SECTIONS = ["top", "work", "experience", "skills", "certifications", "education", "contact"];
 
-type Mode = "fall" | "perch" | "walk" | "hop" | "idle";
+type Mode = "fall" | "perch" | "walk" | "hop" | "idle" | "drag" | "thrown";
 
 /**
  * ASCII stickman (head `O`, body `<>`). Falls onto the hero name on load,
@@ -16,7 +28,6 @@ type Mode = "fall" | "perch" | "walk" | "hop" | "idle";
 export function Stickman() {
   const charRef = useRef<HTMLDivElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
-  const pokeRef = useRef<() => void>(() => {});
   const [bubble, setBubble] = useState<string | null>(null);
 
   useEffect(() => {
@@ -53,6 +64,8 @@ export function Stickman() {
     let sx = 1;
     let sy = 1;
     let vy = 0;
+    let vx = 0;
+    let spinVel = 0;
     let dir = 1;
     let targetX = x;
     let mode: Mode = reduced ? "perch" : "fall";
@@ -121,7 +134,7 @@ export function Stickman() {
       }
     };
 
-    pokeRef.current = () => {
+    const poke = () => {
       if (mode === "fall") return;
       const onPerch = mode === "perch";
       const ty = onPerch ? y : ground();
@@ -134,6 +147,142 @@ export function Stickman() {
       x = clamp(x, 22, vw() - 22);
     };
     window.addEventListener("resize", onResize);
+
+    // ── Pointer awareness ──
+    const ptr = { x: -9999, y: -9999, t: -1e9 };
+    let startleAt = -1e9;
+    const onWindowPointerMove = (e: PointerEvent) => {
+      ptr.x = e.clientX;
+      ptr.y = e.clientY;
+      ptr.t = performance.now();
+    };
+    window.addEventListener("pointermove", onWindowPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onWindowPointerMove, { passive: true });
+
+    // ── Section awareness: hop toward the side of the section you scrolled to ──
+    const currentSection = () => {
+      let id = "top";
+      const line = window.innerHeight * 0.45;
+      for (const s of REACT_SECTIONS) {
+        const node = document.getElementById(s);
+        if (node && node.getBoundingClientRect().top <= line) id = s;
+      }
+      return id;
+    };
+    let lastSection = currentSection();
+    const onScroll = () => {
+      const id = currentSection();
+      if (id === lastSection) return;
+      lastSection = id;
+      if (mode === "fall" || mode === "drag" || mode === "thrown") return;
+      const now = performance.now();
+      const ix = REACT_SECTIONS.indexOf(id);
+      const side = ix % 2 === 0 ? rand(60, 150) : vw() - rand(60, 150);
+      if (mode === "perch") {
+        startHop(x, y, 620, 46);
+      } else {
+        startHop(side, ground(), 760, 120);
+      }
+      say(SECTION_LINES[id] ?? id, 2200);
+      nextLineAt = now + 5000;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    // ── Drag & throw ──
+    let grab = { dx: 0, dy: 0, lx: 0, ly: 0, lt: 0, pvx: 0, pvy: 0, moved: 0, wasPerch: false, id: -1 };
+    let jumped = false;
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (mode === "fall" || e.button !== 0) return;
+      jumped = false;
+      grab = {
+        dx: x - e.clientX,
+        dy: y - e.clientY,
+        lx: e.clientX,
+        ly: e.clientY,
+        lt: performance.now(),
+        pvx: 0,
+        pvy: 0,
+        moved: 0,
+        wasPerch: mode === "perch",
+        id: e.pointerId,
+      };
+      el.setPointerCapture(e.pointerId);
+      mode = "drag";
+      vx = 0;
+      vy = 0;
+      spinVel = 0;
+      say(DRAG_LINES[Math.floor(Math.random() * DRAG_LINES.length)], 1400);
+      nextLineAt = performance.now() + 4500;
+      e.preventDefault();
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (mode !== "drag" || e.pointerId !== grab.id) return;
+      const now = performance.now();
+      const dt = Math.max(8, now - grab.lt) / 1000;
+      const mx = e.clientX - grab.lx;
+      const my = e.clientY - grab.ly;
+      grab.moved += Math.abs(mx) + Math.abs(my);
+      // Smoothed release velocity.
+      grab.pvx = grab.pvx * 0.55 + (mx / dt) * 0.45;
+      grab.pvy = grab.pvy * 0.55 + (my / dt) * 0.45;
+      grab.lx = e.clientX;
+      grab.ly = e.clientY;
+      grab.lt = now;
+      x = clamp(e.clientX + grab.dx, 12, vw() - 12);
+      y = clamp(e.clientY + grab.dy, H + 6, window.innerHeight - 4);
+    };
+
+    const endDrag = (e: PointerEvent, cancelled: boolean) => {
+      if (mode !== "drag" || e.pointerId !== grab.id) return;
+      grab.id = -1;
+      if (jumped) {
+        jumped = false;
+        return;
+      }
+      if (grab.moved < 8 && !cancelled) {
+        // It was a tap, not a drag.
+        if (grab.wasPerch) {
+          mode = "perch";
+          modeStart = performance.now();
+        } else {
+          y = ground();
+        }
+        poke();
+        return;
+      }
+      const speed = Math.hypot(grab.pvx, grab.pvy);
+      const k = speed > 2400 ? 2400 / speed : 1;
+      vx = grab.pvx * k;
+      vy = grab.pvy * k;
+      spinVel = clamp(vx * 0.55, -900, 900);
+      mode = "thrown";
+      modeStart = performance.now();
+      if (cancelled) {
+        vx *= 0.2;
+        vy *= 0.2;
+      }
+    };
+    const onPointerUp = (e: PointerEvent) => endDrag(e, false);
+    const onPointerCancel = (e: PointerEvent) => endDrag(e, true);
+
+    const onJumpKey = (e: KeyboardEvent) => {
+      if (mode !== "drag" || e.key !== " ") return;
+      jumped = true;
+      mode = "thrown";
+      modeStart = performance.now();
+      vx = rand(-160, 160);
+      vy = -rand(900, 1150);
+      spinVel = rand(-360, 360);
+      e.preventDefault();
+    };
+
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove);
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("pointercancel", onPointerCancel);
+    window.addEventListener("keydown", onJumpKey);
 
     let raf = 0;
     let last = performance.now();
@@ -172,6 +321,45 @@ export function Stickman() {
           // Dismount: a flipping leap down to the floor.
           startHop(pickX(), ground(), 950, 80, true);
         }
+      } else if (mode === "drag") {
+        grab.pvx *= Math.exp(-7 * dt);
+        grab.pvy *= Math.exp(-7 * dt);
+        rot = clamp(-grab.pvx * 0.022, -26, 26);
+        sy = 0.96;
+        sx = 1.04;
+      } else if (mode === "thrown") {
+        const g = ground();
+        vy += 2400 * dt;
+        x += vx * dt;
+        y += vy * dt;
+        rot += spinVel * dt;
+        spinVel *= Math.exp(-0.5 * dt);
+        if (x < 12) {
+          x = 12;
+          vx = Math.abs(vx) * 0.6;
+          spinVel = Math.abs(spinVel) * 0.6;
+        } else if (x > vw() - 12) {
+          x = vw() - 12;
+          vx = -Math.abs(vx) * 0.6;
+          spinVel = -Math.abs(spinVel) * 0.6;
+        }
+        if (y < H + 4) {
+          y = H + 4;
+          vy = Math.abs(vy) * 0.45;
+        }
+        if (y >= g) {
+          y = g;
+          landAt = now;
+          if (Math.abs(vy) > 190) {
+            vy = -Math.abs(vy) * 0.52;
+            vx *= 0.72;
+          } else {
+            vy = 0;
+            vx = 0;
+            rot = 0;
+            chooseNext();
+          }
+        }
       } else if (mode === "hop") {
         const t = clamp((now - modeStart) / hop.T, 0, 1);
         x = lerp(hop.x0, hop.x1, t);
@@ -204,6 +392,24 @@ export function Stickman() {
         if (now - modeStart > 600 && Math.random() < 0.035) chooseNext();
       }
 
+      // React to the pointer: lean toward it, and hop away if it gets too close.
+      const pointerFresh = now - ptr.t < 2000;
+      if (pointerFresh && (mode === "idle" || mode === "walk" || mode === "perch")) {
+        rot += clamp((ptr.x - x) * 0.045, -16, 16);
+      }
+      if (
+        (mode === "idle" || mode === "walk") &&
+        now - ptr.t < 400 &&
+        now - startleAt > 1500 &&
+        Math.hypot(ptr.x - x, ptr.y - (y - H / 2)) < 78
+      ) {
+        startleAt = now;
+        const away = x >= ptr.x ? 1 : -1;
+        startHop(x + away * rand(70, 130), ground(), 560, 70);
+        say(STARTLE_LINES[Math.floor(Math.random() * STARTLE_LINES.length)], 1100);
+        nextLineAt = now + 4500;
+      }
+
       // Landing squash-and-stretch.
       const lp = (now - landAt) / 260;
       if (lp >= 0 && lp < 1) {
@@ -226,6 +432,14 @@ export function Stickman() {
       cancelAnimationFrame(raf);
       window.clearTimeout(bubbleTimer);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onWindowPointerMove);
+      window.removeEventListener("pointerdown", onWindowPointerMove);
+      window.removeEventListener("keydown", onJumpKey);
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerup", onPointerUp);
+      el.removeEventListener("pointercancel", onPointerCancel);
     };
   }, []);
 
@@ -243,8 +457,7 @@ export function Stickman() {
       <div
         ref={charRef}
         aria-hidden="true"
-        onClick={() => pokeRef.current()}
-        className="fixed left-0 top-0 z-30 cursor-pointer select-none font-mono text-[17px] font-semibold leading-[0.85] tracking-[-0.08em] text-[var(--accent)] will-change-transform"
+        className="fixed left-0 top-0 z-30 cursor-grab touch-none select-none font-mono text-[17px] font-semibold leading-[0.85] tracking-[-0.08em] text-[var(--accent)] will-change-transform active:cursor-grabbing"
         style={{ opacity: 0 }}
       >
         <span className="block text-center">O</span>
