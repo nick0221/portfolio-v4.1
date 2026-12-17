@@ -5,6 +5,7 @@ import { aboutMe } from "@/data/aboutme";
 import { customMetadata } from "@/data/title-description";
 import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import { portfolioData } from "@/data/portfolio";
 import { SITE_URL } from "@/lib/constants";
 
@@ -120,6 +121,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${ptSerif.variable} antialiased`}
       >
         <ThemeProvider>{children}</ThemeProvider>
+        <SmoothScroll />
         <Analytics />
       </body>
     </html>
