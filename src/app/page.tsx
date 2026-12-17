@@ -18,6 +18,7 @@ import { Nav } from "@/components/Nav";
 import { WorkGrid } from "@/components/WorkGrid";
 import { ContactForm } from "@/components/ContactForm";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
+import { Stickman } from "@/components/Stickman";
 import { aboutMe } from "@/data/aboutme";
 import { portfolioData } from "@/data/portfolio";
 import { experienceData } from "@/data/experience";
@@ -112,6 +113,7 @@ export default function Home() {
         Skip to content
       </a>
       <Nav />
+      <Stickman />
 
       <main id="main">
         {/* ── Hero ── */}
@@ -130,7 +132,10 @@ export default function Home() {
                   Open to work
                 </p>
               )}
-              <h1 className="font-serif text-5xl font-bold leading-[1.04] tracking-tight text-[var(--foreground)] sm:text-6xl lg:text-7xl">
+              <h1
+                id="hero-name"
+                className="font-serif text-5xl font-bold leading-[1.04] tracking-tight text-[var(--foreground)] sm:text-6xl lg:text-7xl"
+              >
                 {aboutMe.name}
               </h1>
               <p className="mt-5 max-w-2xl font-serif text-2xl leading-snug text-[var(--foreground)] sm:text-[1.75rem]">
