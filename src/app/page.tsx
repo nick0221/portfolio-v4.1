@@ -19,6 +19,8 @@ import { WorkGrid } from "@/components/WorkGrid";
 import { ContactForm } from "@/components/ContactForm";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
 import { Stickman } from "@/components/Stickman";
+import { DotRipple } from "@/components/DotRipple";
+import { Reveal } from "@/components/Reveal";
 import { aboutMe } from "@/data/aboutme";
 import { portfolioData } from "@/data/portfolio";
 import { experienceData } from "@/data/experience";
@@ -84,7 +86,7 @@ function Section({
 }) {
   return (
     <section id={id} className="border-t border-[var(--border)] py-16 sm:py-24">
-      <div className="reveal mb-10">
+      <Reveal className="mb-10">
         <p className="flex items-center gap-3 font-mono text-sm font-medium text-[var(--accent)]">
           {num}
           <span className="h-px w-10 bg-[var(--accent)]/40" aria-hidden="true" />
@@ -97,7 +99,7 @@ function Section({
             {lead}
           </p>
         )}
-      </div>
+      </Reveal>
       {children}
     </section>
   );
@@ -113,6 +115,7 @@ export default function Home() {
         Skip to content
       </a>
       <Nav />
+      <DotRipple />
       <Stickman />
 
       <main id="main">
@@ -122,7 +125,7 @@ export default function Home() {
           className="relative mx-auto max-w-5xl px-6 pb-14 pt-14 sm:pb-16 sm:pt-24"
         >
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
-            <div className="animate-rise">
+            <div className="rise-stagger">
               {aboutMe.available && (
                 <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-sm font-medium text-[var(--foreground-secondary)] shadow-sm">
                   <span className="relative flex h-2 w-2" aria-hidden="true">
@@ -193,7 +196,7 @@ export default function Home() {
             </div>
 
             {aboutMe.imageUrl && (
-              <div className="animate-rise relative isolate mx-auto w-56 sm:w-64 lg:mx-0 lg:w-full lg:max-w-[300px]">
+              <div className="rise-late relative isolate mx-auto w-56 sm:w-64 lg:mx-0 lg:w-full lg:max-w-[300px]">
                 <div
                   aria-hidden="true"
                   className="absolute -inset-3 -z-10 rotate-3 rounded-3xl bg-[var(--accent-soft)]"
@@ -223,7 +226,7 @@ export default function Home() {
             )}
           </div>
 
-          <dl className="mt-16 grid grid-cols-3 gap-6 border-y border-[var(--border)] py-7">
+          <dl className="rise-stagger mt-16 grid grid-cols-3 gap-6 border-y border-[var(--border)] py-7">
             {stats.map((stat) => (
               <div key={stat.label}>
                 <dd className="font-serif text-3xl font-bold text-[var(--foreground)] sm:text-4xl">
@@ -238,7 +241,7 @@ export default function Home() {
         </section>
 
         {/* ── Tech strip ── */}
-        <div className="marquee relative overflow-hidden border-y border-[var(--border)] bg-[var(--surface)] py-4">
+        <Reveal className="marquee relative overflow-hidden border-y border-[var(--border)] bg-[var(--surface)] py-4">
           <div className="flex w-max animate-marquee">
             {[...marqueeItems, ...marqueeItems].map((item, i) => (
               <span
@@ -254,7 +257,7 @@ export default function Home() {
               </span>
             ))}
           </div>
-        </div>
+        </Reveal>
 
         <div className="mx-auto max-w-5xl px-6">
           {/* ── 01 Selected work ── */}
@@ -270,8 +273,8 @@ export default function Home() {
           {/* ── 02 Experience ── */}
           <Section id="experience" num="02" title="Experience">
             <ol className="relative ml-1.5 space-y-12 border-l border-[var(--border)] pl-8">
-              {experienceData.map((job) => (
-                <li key={`${job.company}-${job.date}`} className="reveal relative">
+              {experienceData.map((job, i) => (
+                <Reveal as="li" key={`${job.company}-${job.date}`} delay={i * 0.05} className="relative">
                   <span
                     aria-hidden="true"
                     className="absolute -left-[40px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-[var(--accent)] bg-[var(--background)]"
@@ -299,7 +302,7 @@ export default function Home() {
                       <li key={line}>{line}</li>
                     ))}
                   </ul>
-                </li>
+                </Reveal>
               ))}
             </ol>
           </Section>
@@ -312,12 +315,13 @@ export default function Home() {
             lead="Technologies I reach for when building and shipping web applications."
           >
             <div className="grid gap-4 sm:grid-cols-2">
-              {technicalSkillsData.map((group) => {
+              {technicalSkillsData.map((group, i) => {
                 const Icon = skillIcons[group.category] ?? Server;
                 return (
-                  <div
+                  <Reveal
                     key={group.category}
-                    className="reveal rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors duration-300 hover:border-[var(--accent)]/50"
+                    delay={i * 0.05}
+                    className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors duration-300 hover:border-[var(--accent)]/50"
                   >
                     <h3 className="flex items-center gap-2.5 text-sm font-semibold uppercase tracking-wider text-[var(--foreground)]">
                       <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
@@ -335,7 +339,7 @@ export default function Home() {
                         </li>
                       ))}
                     </ul>
-                  </div>
+                  </Reveal>
                 );
               })}
             </div>
@@ -345,10 +349,12 @@ export default function Home() {
           {certificationData.length > 0 && (
             <Section id="certifications" num="04" title="Certifications">
               <div className="grid gap-4 sm:grid-cols-2">
-                {certificationData.map((cert) => (
-                  <article
+                {certificationData.map((cert, i) => (
+                  <Reveal
+                    as="article"
                     key={cert.title}
-                    className="reveal flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors duration-300 hover:border-[var(--accent)]/50"
+                    delay={i * 0.05}
+                    className="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors duration-300 hover:border-[var(--accent)]/50"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <p className="font-mono text-xs uppercase tracking-wider text-[var(--foreground-tertiary)]">
@@ -397,7 +403,7 @@ export default function Home() {
                           {cert.shortDescription}
                         </p>
                       ))}
-                  </article>
+                  </Reveal>
                 ))}
               </div>
             </Section>
@@ -407,10 +413,12 @@ export default function Home() {
           {educationData.length > 0 && (
             <Section id="education" num="05" title="Education">
               <ul className="space-y-6">
-                {educationData.map((edu) => (
-                  <li
+                {educationData.map((edu, i) => (
+                  <Reveal
+                    as="li"
                     key={edu.institution}
-                    className="reveal grid gap-2 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-baseline sm:gap-8"
+                    delay={i * 0.05}
+                    className="grid gap-2 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-baseline sm:gap-8"
                   >
                     <p className="font-mono text-sm text-[var(--accent)]">{edu.year}</p>
                     <div>
@@ -421,7 +429,7 @@ export default function Home() {
                         {edu.degree}
                       </p>
                     </div>
-                  </li>
+                  </Reveal>
                 ))}
               </ul>
             </Section>
@@ -435,7 +443,7 @@ export default function Home() {
             lead="Have a project in mind, a role to fill, or just want to say hello? Send a message and I'll get back to you."
           >
             <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14">
-              <div className="reveal space-y-8">
+              <Reveal className="space-y-8">
                 {aboutMe.email && (
                   <div>
                     <p className="font-mono text-xs uppercase tracking-widest text-[var(--foreground-tertiary)]">
@@ -481,23 +489,25 @@ export default function Home() {
                     Currently open to new opportunities
                   </p>
                 )}
-              </div>
-              <div className="reveal rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8">
+              </Reveal>
+              <Reveal className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8">
                 <ContactForm />
-              </div>
+              </Reveal>
             </div>
           </Section>
         </div>
       </main>
 
       <footer className="relative mt-8 overflow-hidden border-t border-[var(--border)]">
-        <p
+        <Reveal
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 select-none whitespace-nowrap text-center font-serif text-[clamp(3.25rem,16vw,10.5rem)] font-bold leading-[0.72] tracking-tighter text-[var(--foreground)] opacity-[0.07] [mask-image:linear-gradient(to_bottom,black_10%,transparent_92%)]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 select-none"
         >
-          NICK<span className="text-[var(--accent)]">DEVS</span>
-        </p>
-        <div className="relative mx-auto flex max-w-5xl flex-col gap-5 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+          <p className="whitespace-nowrap text-center font-serif text-[clamp(3.25rem,16vw,10.5rem)] font-bold leading-[0.72] tracking-tighter text-[var(--foreground)] opacity-[0.07] [mask-image:linear-gradient(to_bottom,black_10%,transparent_92%)]">
+            NICK<span className="text-[var(--accent)]">DEVS</span>
+          </p>
+        </Reveal>
+        <Reveal className="relative mx-auto flex max-w-5xl flex-col gap-5 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <a
               href="#top"
@@ -529,7 +539,7 @@ export default function Home() {
               Back to top ↑
             </a>
           </div>
-        </div>
+        </Reveal>
       </footer>
     </>
   );

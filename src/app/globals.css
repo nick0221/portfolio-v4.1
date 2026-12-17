@@ -126,31 +126,27 @@ section[id] {
   border-radius: 4px;
 }
 
-/* Single subtle entrance animation, hero only. */
+/* Entrance animation: above-the-fold content rises on load. */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.animate-rise {
-  animation: rise 0.55s ease-out both;
+/* Direct children rise one after another, 60ms apart. */
+.rise-stagger > * {
+  animation: rise 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
+.rise-stagger > :nth-child(2) { animation-delay: 60ms; }
+.rise-stagger > :nth-child(3) { animation-delay: 120ms; }
+.rise-stagger > :nth-child(4) { animation-delay: 180ms; }
+.rise-stagger > :nth-child(5) { animation-delay: 240ms; }
+.rise-stagger > :nth-child(6) { animation-delay: 300ms; }
+.rise-stagger > :nth-child(7) { animation-delay: 360ms; }
+.rise-stagger > :nth-child(n + 8) { animation-delay: 420ms; }
 
-/* Scroll-driven reveal. Progressive enhancement: Chromium animates it,
-   other browsers just show the content. Zero JS. */
-@keyframes reveal-rise {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: reveal-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 30%;
-    }
-  }
+.rise-late {
+  animation: rise 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation-delay: 260ms;
 }
 
 /* Tech strip marquee */

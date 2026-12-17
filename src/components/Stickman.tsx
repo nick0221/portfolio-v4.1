@@ -18,9 +18,14 @@ const SECTION_LINES: Record<string, string> = {
 const REACT_SECTIONS = ["top", "work", "experience", "skills", "certifications", "education", "contact"];
 
 const THROW_LINES = ["hey!!", "ow!", "not cool!", "rude!"];
+const WAKE_LINES = ["that was a good nap!", "huh? i wasn't sleeping!", "morning already?"];
 
-type Mode = "fall" | "perch" | "walk" | "hop" | "idle" | "drag" | "thrown";
-type Emotion = "normal" | "happy" | "angry" | "excited" | "amused";
+// Nap cycle: roam this long, sleep this long, repeat.
+const ROAM_BEFORE_NAP = 30000;
+const NAP_MS = 60000;
+
+type Mode = "fall" | "perch" | "walk" | "hop" | "idle" | "drag" | "thrown" | "sleep";
+type Emotion = "normal" | "happy" | "angry" | "excited" | "amused" | "sleepy";
 
 const FACES: Record<Emotion, string> = {
   normal: "O",
@@ -28,6 +33,7 @@ const FACES: Record<Emotion, string> = {
   angry: ">:(",
   excited: "*o*",
   amused: "xD",
+  sleepy: "-_-",
 };
 
 const HEAD_TONE: Record<Emotion, string> = {
@@ -36,6 +42,7 @@ const HEAD_TONE: Record<Emotion, string> = {
   angry: "text-red-500 dark:text-red-400",
   excited: "text-amber-500 dark:text-amber-400",
   amused: "",
+  sleepy: "opacity-60",
 };
 
 /**
@@ -94,6 +101,7 @@ export function Stickman() {
     let hop = { x0: 0, y0: 0, x1: 0, y1: 0, T: 1, peak: 0, spin: false };
     let nextLineAt = performance.now() + 3400;
     let lineIx = 0;
+    let awakeSince = performance.now();
 
     const draw = () => {
       el.style.transform = `translate3d(${x - W / 2}px, ${y - H}px, 0) rotate(${rot}deg) scale(${sx}, ${sy})`;
@@ -171,12 +179,38 @@ export function Stickman() {
 
     const poke = () => {
       if (mode === "fall") return;
+      awakeSince = performance.now();
       const onPerch = mode === "perch";
       const ty = onPerch ? y : ground();
       startHop(x, ty, 520, 54);
       feel("amused", 2000);
       say(POKE_LINES[Math.floor(Math.random() * POKE_LINES.length)], 1100);
       nextLineAt = performance.now() + 4500;
+    };
+
+    // Nap cycle. While asleep he ignores scroll and chatter; only a click or a
+    // drag wakes him (see `onPointerDown`), otherwise he stirs after NAP_MS.
+    const goToSleep = (now: number) => {
+      mode = "sleep";
+      modeStart = now;
+      y = ground();
+      rot = 0;
+      feel("sleepy");
+      say("zzz…", NAP_MS);
+      nextLineAt = now + NAP_MS + 1500;
+    };
+
+    const wake = (text?: string) => {
+      const now = performance.now();
+      awakeSince = now;
+      mode = "idle";
+      modeStart = now;
+      y = ground();
+      feel("happy", 2400);
+      if (text) {
+        say(text, 1600);
+        nextLineAt = now + 4600;
+      }
     };
 
     const onResize = () => {
@@ -210,7 +244,7 @@ export function Stickman() {
       const id = currentSection();
       if (id === lastSection) return;
       lastSection = id;
-      if (mode === "fall" || mode === "drag" || mode === "thrown") return;
+      if (mode === "fall" || mode === "drag" || mode === "thrown" || mode === "sleep") return;
       const now = performance.now();
       const ix = REACT_SECTIONS.indexOf(id);
       const side = ix % 2 === 0 ? rand(60, 150) : vw() - rand(60, 150);
@@ -231,6 +265,8 @@ export function Stickman() {
 
     const onPointerDown = (e: PointerEvent) => {
       if (mode === "fall" || e.button !== 0) return;
+      // Only a click or drag gets him out of a nap.
+      if (mode === "sleep") wake();
       jumped = false;
       grab = {
         dx: x - e.clientX,
@@ -280,6 +316,7 @@ export function Stickman() {
     const endDrag = (e: PointerEvent, cancelled: boolean) => {
       if (mode !== "drag" || e.pointerId !== grab.id) return;
       grab.id = -1;
+      awakeSince = performance.now();
       if (jumped) {
         jumped = false;
         return;
@@ -434,11 +471,25 @@ export function Stickman() {
           modeStart = now;
           y = g;
         }
+      } else if (mode === "sleep") {
+        y = ground();
+        const b = Math.sin((now - modeStart) / 700);
+        sy = 1 + b * 0.035;
+        sx = 1 - b * 0.02;
+        rot = 2.5 * Math.sin((now - modeStart) / 1100);
+        if (now - modeStart > NAP_MS) {
+          wake(WAKE_LINES[Math.floor(Math.random() * WAKE_LINES.length)]);
+        }
       } else {
         // idle
         y = ground();
         rot = Math.sin((now - modeStart) / 340) * 4;
         if (now - modeStart > 600 && Math.random() < 0.035) chooseNext();
+      }
+
+      // After a stretch of roaming he curls up for a minute, then wakes and roams again.
+      if ((mode === "idle" || mode === "walk") && now - awakeSince > ROAM_BEFORE_NAP) {
+        goToSleep(now);
       }
 
       // React to the pointer: lean toward it, and hop away if it gets too close.

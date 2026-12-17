@@ -7,6 +7,7 @@ import { AnimatePresence } from "framer-motion";
 import { ArrowUpRight, Code2, ExternalLink, ImageIcon } from "lucide-react";
 import { portfolioData, type Portfolio } from "@/data/portfolio";
 import { BLUR_DATA_URL } from "@/lib/constants";
+import { Reveal } from "./Reveal";
 
 const GalleryModal = dynamic(
   () => import("./GalleryModal").then((mod) => mod.GalleryModal),
@@ -111,7 +112,7 @@ export function WorkGrid() {
     <>
       {/* Lead project — full width */}
       {lead && (
-        <div className="reveal">
+        <Reveal>
           <article className="group relative rounded-2xl focus-within:outline focus-within:outline-2 focus-within:outline-offset-8 focus-within:outline-[var(--accent)]">
             <Cover
               project={lead}
@@ -153,14 +154,14 @@ export function WorkGrid() {
               </p>
             </div>
           </article>
-        </div>
+        </Reveal>
       )}
 
       {/* Remaining featured projects */}
       {rest.length > 0 && (
         <div className="mt-16 grid gap-x-8 gap-y-14 sm:mt-20 sm:grid-cols-2">
           {rest.map((project, i) => (
-            <div key={project.title} className="reveal">
+            <Reveal key={project.title} delay={i * 0.08}>
               <article className="group relative flex h-full flex-col rounded-2xl transition-transform duration-300 hover:-translate-y-1 focus-within:outline focus-within:outline-2 focus-within:outline-offset-8 focus-within:outline-[var(--accent)]">
                 <Cover
                   project={project}
@@ -195,7 +196,7 @@ export function WorkGrid() {
                   <ProjectLinks project={project} onGallery={() => setGallery(project)} />
                 </div>
               </article>
-            </div>
+            </Reveal>
           ))}
         </div>
       )}
@@ -203,17 +204,17 @@ export function WorkGrid() {
       {/* Archive */}
       {archive.length > 0 && (
         <div className="mt-20">
-          <div className="reveal">
+          <Reveal>
             <h3 className="font-serif text-xl font-semibold text-[var(--foreground)]">
               More projects
             </h3>
             <p className="mt-1 text-sm text-[var(--foreground-secondary)]">
               Earlier work, client systems, and internal tools.
             </p>
-          </div>
+          </Reveal>
           <ul className="mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]">
-            {archive.map((project) => (
-              <li key={project.title} className="reveal">
+            {archive.map((project, i) => (
+              <Reveal as="li" key={project.title} delay={i * 0.04}>
                 <div className="group relative -mx-4 grid gap-4 rounded-xl px-4 py-5 transition-colors duration-200 hover:bg-[var(--surface-muted)] focus-within:outline focus-within:outline-2 focus-within:outline-[var(--accent)] sm:grid-cols-[72px_minmax(0,1fr)_auto] sm:items-start sm:gap-5">
                   {project.imageUrl && (
                     <div className="relative hidden h-[72px] w-[72px] shrink-0 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] sm:block">
@@ -257,7 +258,7 @@ export function WorkGrid() {
                     <ProjectLinks project={project} onGallery={() => setGallery(project)} />
                   </div>
                 </div>
-              </li>
+              </Reveal>
             ))}
           </ul>
         </div>
