@@ -17,6 +17,7 @@ import {
 import { Nav } from "@/components/Nav";
 import { WorkGrid } from "@/components/WorkGrid";
 import { ContactForm } from "@/components/ContactForm";
+import { CopyEmailButton } from "@/components/CopyEmailButton";
 import { aboutMe } from "@/data/aboutme";
 import { portfolioData } from "@/data/portfolio";
 import { experienceData } from "@/data/experience";
@@ -370,11 +371,27 @@ export default function Home() {
                     <p className="mt-1 font-mono text-xs text-[var(--foreground-tertiary)]">
                       {cert.date}
                     </p>
-                    {cert.shortDescription && (
-                      <p className="mt-3 text-sm leading-relaxed text-[var(--foreground-secondary)]">
-                        {cert.shortDescription}
-                      </p>
-                    )}
+                    {cert.shortDescription &&
+                      (cert.shortDescription.length > 140 ? (
+                        <details className="group mt-3">
+                          <summary className="inline-flex w-fit cursor-pointer list-none items-center gap-1 text-sm font-medium text-[var(--accent)] hover:underline [&::-webkit-details-marker]:hidden">
+                            <span className="group-open:hidden">View completed courses</span>
+                            <span className="hidden group-open:inline">Hide completed courses</span>
+                            <ArrowUpRight
+                              size={14}
+                              className="transition-transform duration-200 group-open:rotate-180"
+                              aria-hidden="true"
+                            />
+                          </summary>
+                          <p className="mt-2 text-sm leading-relaxed text-[var(--foreground-secondary)]">
+                            {cert.shortDescription}
+                          </p>
+                        </details>
+                      ) : (
+                        <p className="mt-3 text-sm leading-relaxed text-[var(--foreground-secondary)]">
+                          {cert.shortDescription}
+                        </p>
+                      ))}
                   </article>
                 ))}
               </div>
@@ -419,12 +436,15 @@ export default function Home() {
                     <p className="font-mono text-xs uppercase tracking-widest text-[var(--foreground-tertiary)]">
                       Email
                     </p>
-                    <a
-                      href={`mailto:${aboutMe.email}`}
-                      className="mt-2 inline-block break-all font-serif text-2xl font-bold text-[var(--foreground)] underline decoration-[var(--accent)] decoration-2 underline-offset-[6px] transition-colors hover:text-[var(--accent)]"
-                    >
-                      {aboutMe.email}
-                    </a>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                      <a
+                        href={`mailto:${aboutMe.email}`}
+                        className="inline-block break-all font-serif text-2xl font-bold text-[var(--foreground)] underline decoration-[var(--accent)] decoration-2 underline-offset-[6px] transition-colors hover:text-[var(--accent)]"
+                      >
+                        {aboutMe.email}
+                      </a>
+                      <CopyEmailButton email={aboutMe.email} />
+                    </div>
                   </div>
                 )}
                 <div>

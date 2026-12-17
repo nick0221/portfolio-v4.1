@@ -276,8 +276,8 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
                     <Image
                       src={images[index].urlImage}
                       alt={images[index].label}
-                      width={900}
-                      height={2000}
+                      width={1280}
+                      height={800}
                       placeholder="blur"
                       blurDataURL={BLUR_DATA_URL}
                       sizes="(max-width: 768px) 100vw, 900px"

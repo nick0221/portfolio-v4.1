@@ -17,6 +17,9 @@ const featured = portfolioData.filter((p) => p.featured);
 const archive = portfolioData.filter((p) => !p.featured);
 const [lead, ...rest] = featured;
 
+/** Title link that stretches over the whole card, so the image and text are all clickable. */
+const stretchLink = "after:absolute after:inset-0 after:content-['']";
+
 function ProjectLinks({
   project,
   onGallery,
@@ -25,9 +28,9 @@ function ProjectLinks({
   onGallery: () => void;
 }) {
   const linkClass =
-    "inline-flex items-center gap-1.5 text-sm font-medium text-[var(--foreground-secondary)] transition-colors hover:text-[var(--accent)]";
+    "inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[var(--foreground-secondary)] transition-colors hover:text-[var(--accent)]";
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+    <div className="relative z-10 flex flex-wrap items-center gap-x-5 gap-y-2">
       {project.projectUrl && (
         <a
           href={project.projectUrl}
@@ -109,7 +112,7 @@ export function WorkGrid() {
       {/* Lead project — full width */}
       {lead && (
         <div className="reveal">
-          <article className="group">
+          <article className="group relative rounded-2xl focus-within:outline focus-within:outline-2 focus-within:outline-offset-8 focus-within:outline-[var(--accent)]">
             <Cover
               project={lead}
               ratio="aspect-[16/10] sm:aspect-[16/9]"
@@ -127,7 +130,7 @@ export function WorkGrid() {
                       href={lead.projectUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-start gap-2 transition-colors hover:text-[var(--accent)]"
+                      className={`inline-flex items-start gap-2 transition-colors hover:text-[var(--accent)] ${stretchLink}`}
                     >
                       {lead.title}
                       <ArrowUpRight size={22} className="mt-1.5 shrink-0" aria-hidden="true" />
@@ -158,7 +161,7 @@ export function WorkGrid() {
         <div className="mt-16 grid gap-x-8 gap-y-14 sm:mt-20 sm:grid-cols-2">
           {rest.map((project, i) => (
             <div key={project.title} className="reveal">
-              <article className="group flex h-full flex-col transition-transform duration-300 hover:-translate-y-1">
+              <article className="group relative flex h-full flex-col rounded-2xl transition-transform duration-300 hover:-translate-y-1 focus-within:outline focus-within:outline-2 focus-within:outline-offset-8 focus-within:outline-[var(--accent)]">
                 <Cover
                   project={project}
                   ratio="aspect-[16/10]"
@@ -171,7 +174,7 @@ export function WorkGrid() {
                       href={project.projectUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-start gap-1.5 transition-colors hover:text-[var(--accent)]"
+                      className={`inline-flex items-start gap-1.5 transition-colors hover:text-[var(--accent)] ${stretchLink}`}
                     >
                       {project.title}
                       <ArrowUpRight size={18} className="mt-1 shrink-0" aria-hidden="true" />
@@ -211,7 +214,7 @@ export function WorkGrid() {
           <ul className="mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]">
             {archive.map((project) => (
               <li key={project.title} className="reveal">
-                <div className="group -mx-4 grid gap-4 rounded-xl px-4 py-5 transition-colors duration-200 hover:bg-[var(--surface-muted)] sm:grid-cols-[72px_minmax(0,1fr)_auto] sm:items-start sm:gap-5">
+                <div className="group relative -mx-4 grid gap-4 rounded-xl px-4 py-5 transition-colors duration-200 hover:bg-[var(--surface-muted)] focus-within:outline focus-within:outline-2 focus-within:outline-[var(--accent)] sm:grid-cols-[72px_minmax(0,1fr)_auto] sm:items-start sm:gap-5">
                   {project.imageUrl && (
                     <div className="relative hidden h-[72px] w-[72px] shrink-0 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] sm:block">
                       <Image
@@ -232,7 +235,7 @@ export function WorkGrid() {
                           href={project.projectUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 transition-colors hover:text-[var(--accent)]"
+                          className={`inline-flex items-center gap-1 transition-colors hover:text-[var(--accent)] ${stretchLink}`}
                         >
                           {project.title}
                           <ArrowUpRight size={15} aria-hidden="true" />

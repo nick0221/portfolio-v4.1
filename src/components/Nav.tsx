@@ -35,6 +35,16 @@ export function Nav() {
     return () => observer.disconnect();
   }, []);
 
+  // Close the mobile menu on Escape
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   // Reading progress bar
   useEffect(() => {
     let raf = 0;
@@ -104,6 +114,7 @@ export function Nav() {
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
+            aria-controls="mobile-menu"
             className="rounded-lg p-2 text-[var(--foreground-secondary)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)] md:hidden"
           >
             {open ? <X size={18} /> : <Menu size={18} />}
@@ -118,7 +129,10 @@ export function Nav() {
       />
 
       {open && (
-        <div className="border-t border-[var(--border)] bg-[var(--background)] px-6 py-4 md:hidden">
+        <div
+          id="mobile-menu"
+          className="border-t border-[var(--border)] bg-[var(--background)] px-6 py-4 md:hidden"
+        >
           <ul className="flex flex-col gap-1">
             {[...links, { id: "contact", label: "Contact" }].map((link) => (
               <li key={link.id}>

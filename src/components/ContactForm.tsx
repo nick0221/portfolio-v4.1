@@ -69,7 +69,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-4">
       {/* Honeypot — hidden from humans, bots fill it */}
       <div aria-hidden="true" className="hidden">
         <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" />
