@@ -23,6 +23,7 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
     isTouch: false,
   });
   const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
   const SWIPE_THRESHOLD = 60;
 
   const paginate = useCallback(
@@ -45,6 +46,7 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
         currentX: clientX,
         isTouch,
       };
+      setIsDragging(true);
       setDragOffset(0);
     },
     []
@@ -60,6 +62,7 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
     if (!dragState.current.isDragging) return;
     const delta = dragState.current.currentX - dragState.current.startX;
     dragState.current.isDragging = false;
+    setIsDragging(false);
     setDragOffset(0);
 
     if (Math.abs(delta) >= SWIPE_THRESHOLD) {
@@ -115,34 +118,36 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
     const el = modalRef.current;
     if (!el) return;
 
-    const focusable = el.querySelectorAll<HTMLElement>(
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    el.querySelector<HTMLElement>(
       'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-
-    // Focus the first focusable element
-    first?.focus();
+    )?.focus();
 
     const handleTab = (e: KeyboardEvent) => {
       if (e.key !== "Tab") return;
+      const focusable = el.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
       if (e.shiftKey) {
         if (document.activeElement === first) {
           e.preventDefault();
-          last?.focus();
+          last.focus();
         }
-      } else {
-        if (document.activeElement === last) {
-          e.preventDefault();
-          first?.focus();
-        }
+      } else if (document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     };
 
     window.addEventListener("keydown", handleTab);
-    return () => window.removeEventListener("keydown", handleTab);
-  }, [index]);
+    return () => {
+      window.removeEventListener("keydown", handleTab);
+      previouslyFocused?.focus();
+    };
+  }, []);
 
   // Lock body scroll
   useEffect(() => {
@@ -185,19 +190,19 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--border)] bg-[var(--background-secondary)]/50">
+        <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--border)] bg-[var(--surface-muted)]/50">
           <div className="flex items-center gap-3">
-            <span className="text-[11px] font-mono font-medium text-[var(--foreground-secondary)]">
+            <span className="text-xs font-mono font-medium text-[var(--foreground-secondary)]">
               {String(index + 1).padStart(2, "0")} /{" "}
               {String(images.length).padStart(2, "0")}
             </span>
-            <span className="text-[11px] text-[var(--foreground-tertiary)] hidden sm:inline">
+            <span className="text-xs text-[var(--foreground-tertiary)] hidden sm:inline">
               {images[index]?.label}
             </span>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[var(--foreground-secondary)] hover:text-[var(--foreground)] hover:bg-[var(--background-secondary)] transition-all duration-200"
+            className="p-1.5 rounded-lg text-[var(--foreground-secondary)] hover:text-[var(--foreground)] hover:bg-[var(--surface-muted)] transition-all duration-200"
             aria-label="Close gallery"
           >
             <X size={16} />
@@ -211,7 +216,7 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
             {index > 0 && (
               <button
                 onClick={() => paginate(-1)}
-                className="pointer-events-auto p-2.5 bg-[var(--overlay-heavy)] backdrop-blur-sm rounded-full shadow-lg hover:bg-[var(--surface)] hover:scale-105 active:scale-95 transition-all duration-200 border border-[var(--border)]"
+                className="pointer-events-auto p-2.5 bg-[var(--surface)] backdrop-blur-sm rounded-full shadow-lg hover:bg-[var(--surface)] hover:scale-105 active:scale-95 transition-all duration-200 border border-[var(--border)]"
                 aria-label="Previous image"
               >
                 <ChevronLeft size={18} className="text-[var(--foreground)]" />
@@ -220,7 +225,7 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
             {index < images.length - 1 && (
               <button
                 onClick={() => paginate(1)}
-                className="pointer-events-auto p-2.5 bg-[var(--overlay-heavy)] backdrop-blur-sm rounded-full shadow-lg hover:bg-[var(--surface)] hover:scale-105 active:scale-95 transition-all duration-200 border border-[var(--border)]"
+                className="pointer-events-auto p-2.5 bg-[var(--surface)] backdrop-blur-sm rounded-full shadow-lg hover:bg-[var(--surface)] hover:scale-105 active:scale-95 transition-all duration-200 border border-[var(--border)]"
                 aria-label="Next image"
               >
                 <ChevronRight size={18} className="text-[var(--foreground)]" />
@@ -238,13 +243,13 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
                   variants={variants}
                   initial="enter"
                   animate={
-                    dragState.current.isDragging
+                    isDragging
                       ? { x: dragOffset, opacity: 1 - Math.abs(dragOffset) / 800 }
                       : "center"
                   }
                   exit="exit"
                   transition={{
-                    x: dragState.current.isDragging
+                    x: isDragging
                       ? { type: "tween", duration: 0 }
                       : { type: "spring", stiffness: 300, damping: 30 },
                     opacity: { duration: 0.2 },
@@ -255,13 +260,13 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
                     handleDragStart(e.touches[0].clientX, true)
                   }
                 >
-                  <div className="w-full max-h-[60vh] overflow-hidden rounded-xl relative bg-[var(--background-secondary)]">
+                  <div className="w-full max-h-[60vh] overflow-hidden rounded-xl relative bg-[var(--surface-muted)]">
                     {/* Loading placeholder */}
                     {loading && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-[var(--background-secondary)]">
+                      <div className="absolute inset-0 flex items-center justify-center bg-[var(--surface-muted)]">
                         <div className="flex flex-col items-center gap-3">
                           <div className="w-8 h-8 border-2 border-[var(--border)] border-t-[var(--accent)] rounded-full animate-spin" />
-                          <span className="text-[10px] font-mono text-[var(--foreground-tertiary)]">
+                          <span className="text-xs font-mono text-[var(--foreground-tertiary)]">
                             Loading...
                           </span>
                         </div>
@@ -271,8 +276,8 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
                     <Image
                       src={images[index].urlImage}
                       alt={images[index].label}
-                      width={900}
-                      height={2000}
+                      width={1280}
+                      height={800}
                       placeholder="blur"
                       blurDataURL={BLUR_DATA_URL}
                       sizes="(max-width: 768px) 100vw, 900px"
@@ -297,7 +302,7 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
 
         {/* Dots */}
         {images.length > 1 && (
-          <div className="flex justify-center gap-2 px-5 py-4 border-t border-[var(--border)] bg-[var(--background-secondary)]/50">
+          <div className="flex justify-center gap-2 px-5 py-4 border-t border-[var(--border)] bg-[var(--surface-muted)]/50">
             {images.map((_, i) => (
               <button
                 key={i}
@@ -311,6 +316,7 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
                     : "w-2 h-2 bg-[var(--border)] hover:bg-[var(--foreground-tertiary)] rounded-full"
                 }`}
                 aria-label={`Go to image ${i + 1}`}
+                aria-current={i === index ? "true" : undefined}
               />
             ))}
           </div>

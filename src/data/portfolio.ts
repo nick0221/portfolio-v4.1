@@ -6,6 +6,8 @@ export interface Portfolio {
   projectUrl?: string;
   projectGallery?: { urlImage: string; label: string }[];
   codeUrl?: string;
+  /** Shown in the Selected Work grid; everything else goes to the archive list. */
+  featured?: boolean;
 }
 
 export const portfolioData: Portfolio[] = [
@@ -24,7 +26,9 @@ export const portfolioData: Portfolio[] = [
       "Zod",
     ],
     projectUrl: "https://explore-vyra.vercel.app/",
+    codeUrl: "https://github.com/nick0221/vyra-web",
     imageUrl: "/project-images/vyra/cover.webp",
+    featured: true,
     projectGallery: [
       {
         urlImage: "/project-images/vyra/1.webp",
@@ -45,9 +49,10 @@ export const portfolioData: Portfolio[] = [
     title: "Aurelia - Hotel Website",
     description:
       "Set above a private cove on the edge of Cap Ferrat Bay, Aurelia pairs quiet modern architecture with the warmth of a private residence.",
-    technologies: ["Vire", "TypeScript", "React", "GSAP", "Three.js", "Framer motion", "Tailwind CSS"],
+    technologies: ["Vite", "TypeScript", "React", "GSAP", "Three.js", "Framer Motion", "Tailwind CSS"],
     projectUrl: "https://explore-aurelia.vercel.app/",
     imageUrl: "/project-images/aurelia/1.webp",
+    featured: true,
     projectGallery: [
       {
         urlImage: "/project-images/aurelia/1.webp",
@@ -64,6 +69,7 @@ export const portfolioData: Portfolio[] = [
     technologies: ["Next.js", "TypeScript", "Tailwind CSS"],
     projectUrl: "https://real-state-website-iota-tawny.vercel.app/",
     imageUrl: "/project-images/prestige-estates/cover.webp",
+    featured: true,
     projectGallery: [
       {
         urlImage: "/project-images/prestige-estates/1.webp",
@@ -87,6 +93,7 @@ export const portfolioData: Portfolio[] = [
     technologies: ["Next.js", "TypeScript", "Tailwind CSS"],
     projectUrl: "https://website-barbershop-two.vercel.app/",
     imageUrl: "/project-images/barbershop/cover.webp",
+    featured: true,
     projectGallery: [
       {
         urlImage: "/project-images/barbershop/1.webp",
@@ -110,6 +117,7 @@ export const portfolioData: Portfolio[] = [
     technologies: ["Next.js", "TypeScript", "Tailwind CSS"],
     projectUrl: "https://lendwise-rho.vercel.app/",
     imageUrl: "/project-images/lendwise/cover.webp",
+    featured: true,
     projectGallery: [
       {
         urlImage: "/project-images/lendwise/1.webp",
@@ -188,6 +196,7 @@ export const portfolioData: Portfolio[] = [
     technologies: ["Tailwind CSS", "Laravel", "Livewire", "Alpine.js", "MySQL"],
     projectUrl: "https://www.quickselldetroit.co",
     imageUrl: "/project-images/quicksell/3.webp",
+    featured: true,
     projectGallery: [
       {
         urlImage: "/project-images/quicksell/1.webp",

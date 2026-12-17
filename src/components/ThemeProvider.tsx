@@ -1,16 +1,12 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 
-type Theme = "light" | "dark";
-
-interface ThemeContextValue {
-  theme: Theme;
-  toggleTheme: () => void;
-}
-
-const ThemeContext = createContext<ThemeContextValue>({
-  theme: "light",
+// The inline script in layout.tsx applies the theme class before paint.
+// Icons in Nav switch with CSS (`dark:` variants), so no React state is needed.
+const ThemeContext = createContext<{
+  toggleTheme: (origin?: { x: number; y: number }) => void;
+}>({
   toggleTheme: () => {},
 });
 
@@ -18,45 +14,32 @@ export function useTheme() {
   return useContext(ThemeContext);
 }
 
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update: () => void) => unknown;
+};
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("light");
-  const [mounted, setMounted] = useState(false);
+  const toggleTheme = (origin?: { x: number; y: number }) => {
+    const next = !document.documentElement.classList.contains("dark");
+    const apply = () => {
+      document.documentElement.classList.toggle("dark", next);
+      localStorage.setItem("theme", next ? "dark" : "light");
+    };
 
-  useEffect(() => {
-    // Check localStorage first, then system preference
-    const stored = localStorage.getItem("theme") as Theme | null;
-    if (stored === "light" || stored === "dark") {
-      setTheme(stored);
-    } else {
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      setTheme(prefersDark ? "dark" : "light");
+    // Circular wipe from the toggle button via the View Transitions API.
+    // Unsupported browsers (and reduced motion) just swap instantly.
+    const doc = document as ViewTransitionDocument;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !doc.startViewTransition) {
+      apply();
+      return;
     }
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-    const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
+    if (origin) {
+      document.documentElement.style.setProperty("--wipe-x", `${origin.x}px`);
+      document.documentElement.style.setProperty("--wipe-y", `${origin.y}px`);
     }
-    localStorage.setItem("theme", theme);
-  }, [theme, mounted]);
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+    doc.startViewTransition(apply);
   };
 
-  // Prevent flash of wrong theme
-  if (!mounted) {
-    return <>{children}</>;
-  }
-
-  return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={{ toggleTheme }}>{children}</ThemeContext.Provider>;
 }

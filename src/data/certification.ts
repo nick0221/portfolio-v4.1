@@ -22,7 +22,7 @@ export const certificationData: Certification[] = [
     issuer: "Google",
     date: "June 2026",
     shortDescription:
-      "Course Certificates Completed: Start Writing Prompts like a Pro,  Design Prompts for Everyday Work Tasks, Speed Up Data Analysis and Presentation Building, Use AI as a Creative or Expert Partner",
+      "Course Certificates Completed: Start Writing Prompts like a Pro, Design Prompts for Everyday Work Tasks, Speed Up Data Analysis and Presentation Building, Use AI as a Creative or Expert Partner",
     credentialUrl: "https://coursera.org/share/25cabe2c6ac33ee07a70869e64dd6ce5",
   },
 
@@ -42,7 +42,7 @@ export const certificationData: Certification[] = [
     issuer: "SoloLearn",
     date: "July 2025",
     shortDescription:
-      "Completed the course by demonstrating theorictical and practical undestanding of Data Analytics with AI.",
+      "Completed the course by demonstrating theoretical and practical understanding of Data Analytics with AI.",
     credentialUrl: "https://www.sololearn.com/certificates/CC-NT8WNV73",
   },
 
