@@ -8,7 +8,6 @@ interface StaggerRevealProps {
   className?: string;
   staggerDelay?: number;
   itemDelay?: number;
-  y?: number;
 }
 
 export function StaggerReveal({
@@ -16,7 +15,6 @@ export function StaggerReveal({
   className,
   staggerDelay = 0.06,
   itemDelay = 0,
-  y = 10,
 }: StaggerRevealProps) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-60px" });

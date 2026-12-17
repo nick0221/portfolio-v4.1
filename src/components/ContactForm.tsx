@@ -53,6 +53,7 @@ export function ContactForm() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
+            role="status"
             className="flex flex-col items-center justify-center py-12 gap-3 text-center"
           >
             <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center">
@@ -161,6 +162,7 @@ export function ContactForm() {
               <motion.div
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
+                role="alert"
                 className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-[12px] text-red-500"
               >
                 <AlertCircle size={14} className="shrink-0" />

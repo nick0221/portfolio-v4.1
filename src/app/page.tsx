@@ -1,16 +1,20 @@
-"use client";
-
 import { ProfileSection } from "@/components/profile-section";
 import { aboutMe } from "@/data/aboutme";
 import { portfolioData } from "@/data/portfolio";
 import { certificationData } from "@/data/certification";
+import { experienceData } from "@/data/experience";
 import { Briefcase, FolderKanban, Award, CircleDot } from "lucide-react";
 import { FloatingMenu } from "@/components/FloatingMenu";
 import { BackToTop } from "@/components/BackToTop";
 import { FadeIn } from "@/components/motion";
 import { SectionsRenderer } from "@/components/SectionsRenderer";
 
-const experienceYears = 8;
+// Derive years of experience from the earliest start year in experienceData
+const startYears = experienceData.flatMap((e) =>
+  (e.date.match(/\b(?:19|20)\d{2}\b/) ?? []).map(Number)
+);
+const experienceYears =
+  startYears.length > 0 ? new Date().getFullYear() - Math.min(...startYears) : 0;
 
 const sidebarStats = [
   {
@@ -73,7 +77,8 @@ export default function Home() {
                               : "text-[var(--accent)]"
                           }`} />
                         </div>
-                        <div className="min-w-0">                              <p className="text-[13px] font-semibold text-[var(--foreground)] leading-none mb-0.5">
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-semibold text-[var(--foreground)] leading-none mb-0.5">
                                 {stat.value}{"suffix" in stat ? stat.suffix : ""}
                               </p>
                           <p className="text-[9px] font-medium text-[var(--foreground-tertiary)] uppercase tracking-wider">

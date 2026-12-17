@@ -23,7 +23,7 @@ export const aboutMe: AboutMe = {
   institution: "",
   // Note that links work in the description
   description:
-    "I am a highly skilled developer with a passion for creating innovative and user-friendly web applications. With a strong background in frontend and backend development.",
+    "Full-stack web developer with over a decade of experience designing and building modern web applications — from Laravel management systems to Next.js marketing sites — with a focus on performance, usability, and clean architecture.",
   email: "nick022190@gmail.com",
   imageUrl: "/profile-pic.webp",
   // googleScholarUrl: "https://",

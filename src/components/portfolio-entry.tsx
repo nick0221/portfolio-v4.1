@@ -136,6 +136,19 @@ export function PortfolioEntry({ portfolio }: { portfolio: Portfolio }) {
                 </a>
               )}
 
+              {portfolio.codeUrl && (
+                <a
+                  aria-label={portfolio.title + " Source Code link"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href={portfolio.codeUrl}
+                  className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--foreground-secondary)] hover:text-[var(--accent)] transition-colors"
+                >
+                  <Code2 size={12} />
+                  <span>Source Code</span>
+                </a>
+              )}
+
               {portfolio.projectGallery && portfolio.projectGallery.length > 0 && (
                 <button
                   onClick={() => setOpenGallery(true)}

@@ -24,6 +24,7 @@ export const portfolioData: Portfolio[] = [
       "Zod",
     ],
     projectUrl: "https://explore-vyra.vercel.app/",
+    codeUrl: "https://github.com/nick0221/vyra-web",
     imageUrl: "/project-images/vyra/cover.webp",
     projectGallery: [
       {

@@ -12,10 +12,10 @@ export const experienceData: Experience[] = [
     title: "Full Stack Web Developer",
     company: "Freelance",
     description: [
-      "Successfully completed 4 freelance web development projects for clients across various industries.",
-      "Built full-stack web applications using Laravel, Livewire, AlpineJs and Tailwind CSS, focusing on performance, usability, and responsive design. ",
-      "Collaborated closely with clients to translate business requirements into scalable, modern web solutions.  ",
-      " Projects showcase a mix of custom dashboards, portfolio sites, and business management systems — full details and screenshot preview available on portfolio: nickdevs.vercel.app",
+      "Delivered full-stack web applications for clients across various industries, from business management systems to portfolio and marketing sites.",
+      "Built full-stack web applications using Laravel, Livewire, Alpine.js and Tailwind CSS, focusing on performance, usability, and responsive design.",
+      "Collaborated closely with clients to translate business requirements into scalable, modern web solutions.",
+      "Projects showcase a mix of custom dashboards, portfolio sites, and business management systems — full details and screenshots are available in the portfolio section above.",
     ],
 
     companyUrl: "",
@@ -42,7 +42,7 @@ export const experienceData: Experience[] = [
     title: "Junior Programmer",
     company: "ICLICK DIGISHOP INC.",
     description: [
-      "Developed a custom web application integrated with NetSuite Cloud ERP using the NetSuite PHP Toolkit API ",
+      "Developed a custom web application integrated with NetSuite Cloud ERP using the NetSuite PHP Toolkit API.",
       "Supports and maintains NetSuite Cloud accounts, ensuring smooth ERP operations.",
       "Generated and analyzed reports based on collected data to aid business decisions.",
     ],

@@ -10,6 +10,7 @@ import { AmbientBackground } from "@/components/AmbientBackground";
 import { Reveal } from "@/components/motion";
 import { NickDevsDarkLogo, NickDevsLightLogo } from "@/components/logo/NickDevsLogo";
 import { portfolioData } from "@/data/portfolio";
+import { sectionOrder, sectionIds, sectionLabels } from "@/data/section-order";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -88,9 +89,6 @@ export default function RootLayout({
             __html: `try{const t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`,
           }}
         />
-        <link rel="preconnect" href="https://avatars.githubusercontent.com" />
-        <link rel="preconnect" href="https://images.unsplash.com" />
-        <link rel="preconnect" href="https://placehold.co" />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${ptSerif.variable} antialiased`}
@@ -225,19 +223,13 @@ export default function RootLayout({
                       Sections
                     </h3>
                     <ul className="space-y-2.5">
-                      {[
-                        { label: "Education", href: "#education" },
-                        { label: "Experience", href: "#experience" },
-                        { label: "Tech Stacks", href: "#techStacks" },
-                        { label: "Portfolio", href: "#portfolio" },
-                        { label: "Certifications", href: "#certifications" },
-                      ].map((link) => (
-                        <li key={link.href}>
+                      {sectionOrder.map((section) => (
+                        <li key={section}>
                           <a
-                            href={link.href}
+                            href={`#${sectionIds[section]}`}
                             className="text-xs text-[var(--foreground-tertiary)] hover:text-[var(--accent)] transition-colors duration-200"
                           >
-                            {link.label}
+                            {sectionLabels[section]}
                           </a>
                         </li>
                       ))}

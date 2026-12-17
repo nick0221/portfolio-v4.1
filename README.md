@@ -21,7 +21,7 @@ A modern, feature-rich personal portfolio website built with **Next.js 16**, **R
 ### 💼 Portfolio
 - **Project Cards** — Rich project entries with cover images, tech stack badges, expandable descriptions, and live demo links
 - **Image Gallery Modal** — Fullscreen modal with keyboard navigation (arrow keys + ESC), swipe support, and thumbnail dots
-- **13 Projects** — Showcasing work across Laravel, Next.js, React, PHP, and more
+- **15 Projects** — Showcasing work across Laravel, Next.js, React, PHP, and more
 
 ### 🧩 Sections
 - **Profile** — Personal info, profile picture, and social links (GitHub, LinkedIn, Email, CV download)

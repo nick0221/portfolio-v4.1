@@ -23,7 +23,7 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30, // 30 days
   },
-  // Enable HTTP/2 server push for critical assets
+  // Reuse TCP connections for server-side requests
   httpAgentOptions: {
     keepAlive: true,
   },

@@ -184,7 +184,7 @@ export function SectionsRenderer() {
                     </p>
 
                     {filteredPortfolio.slice(0, visibleCount).map((portfolio, index) => (
-                      <div key={index} className={index > 0 ? "mt-6" : ""}>
+                      <div key={portfolio.title} className={index > 0 ? "mt-6" : ""}>
                         <PortfolioEntry portfolio={portfolio} />
                       </div>
                     ))}

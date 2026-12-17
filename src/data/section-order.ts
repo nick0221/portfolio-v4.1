@@ -24,3 +24,12 @@ export const sectionIds: Record<Section, string> = {
   [Section.Certification]: "certifications",
   [Section.Contact]: "contact",
 };
+
+export const sectionLabels: Record<Section, string> = {
+  [Section.Education]: "Education",
+  [Section.Experience]: "Experience",
+  [Section.technical]: "Tech Stacks",
+  [Section.Portfolio]: "Portfolio",
+  [Section.Certification]: "Certifications",
+  [Section.Contact]: "Contact",
+};

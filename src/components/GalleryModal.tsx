@@ -115,34 +115,36 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
     const el = modalRef.current;
     if (!el) return;
 
-    const focusable = el.querySelectorAll<HTMLElement>(
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    el.querySelector<HTMLElement>(
       'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-
-    // Focus the first focusable element
-    first?.focus();
+    )?.focus();
 
     const handleTab = (e: KeyboardEvent) => {
       if (e.key !== "Tab") return;
+      const focusable = el.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
       if (e.shiftKey) {
         if (document.activeElement === first) {
           e.preventDefault();
-          last?.focus();
+          last.focus();
         }
-      } else {
-        if (document.activeElement === last) {
-          e.preventDefault();
-          first?.focus();
-        }
+      } else if (document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     };
 
     window.addEventListener("keydown", handleTab);
-    return () => window.removeEventListener("keydown", handleTab);
-  }, [index]);
+    return () => {
+      window.removeEventListener("keydown", handleTab);
+      previouslyFocused?.focus();
+    };
+  }, []);
 
   // Lock body scroll
   useEffect(() => {
@@ -311,6 +313,7 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
                     : "w-2 h-2 bg-[var(--border)] hover:bg-[var(--foreground-tertiary)] rounded-full"
                 }`}
                 aria-label={`Go to image ${i + 1}`}
+                aria-current={i === index ? "true" : undefined}
               />
             ))}
           </div>
