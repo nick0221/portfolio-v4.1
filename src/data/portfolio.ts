@@ -10,6 +10,54 @@ export interface Portfolio {
 
 export const portfolioData: Portfolio[] = [
   {
+    title: "VYRA - Electric Grand Tourer",
+    description:
+      "A cinematic 3D product experience for a fictional low-volume electric grand tourer, featuring an interactive design explorer, a real-time configurator, and a private viewing booking flow.",
+    technologies: [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "Three.js",
+      "React Three Fiber",
+      "GSAP",
+      "Lenis",
+      "Zod",
+    ],
+    projectUrl: "https://explore-vyra.vercel.app/",
+    imageUrl: "/project-images/vyra/cover.webp",
+    projectGallery: [
+      {
+        urlImage: "/project-images/vyra/1.webp",
+        label: "Design Explorer",
+      },
+      {
+        urlImage: "/project-images/vyra/2.webp",
+        label: "VELA Configurator",
+      },
+      {
+        urlImage: "/project-images/vyra/3.webp",
+        label: "Showrooms",
+      },
+    ],
+  },
+
+   {
+    title: "Aurelia - Hotel Website",
+    description:
+      "Set above a private cove on the edge of Cap Ferrat Bay, Aurelia pairs quiet modern architecture with the warmth of a private residence.",
+    technologies: ["Vire", "TypeScript", "React", "GSAP", "Three.js", "Framer motion", "Tailwind CSS"],
+    projectUrl: "https://explore-aurelia.vercel.app/",
+    imageUrl: "/project-images/aurelia/aurelia.webp",
+    projectGallery: [
+      {
+        urlImage: "/project-images/aurelia/aurelia.webp",
+        label: "Home Page",
+      },
+       
+    ],
+  },
+
+   {
     title: "Prestige Estates - Luxury Real Estate",
     description:
       "A luxury real estate showcase website featuring premium property listings, lead generation, and brand promotion for a high-end real estate agency. Includes a searchable property gallery, contact forms, and elegantly designed landing pages.",
