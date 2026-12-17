@@ -1,144 +1,56 @@
 # NickDevs Portfolio
 
-A modern, feature-rich personal portfolio website built with **Next.js 16**, **React 19**, and **Tailwind CSS 3**. Features an immersive animated ambient background, full dark/light theme support, and a polished UI with smooth motion animations.
+Personal portfolio for Romnick S. Sevilla — full-stack web developer. Built with **Next.js 16** (App Router), **React 19**, **TypeScript**, and **Tailwind CSS 3**. Fully static, deployed on Vercel.
 
 **Live site:** [https://nickdevs.vercel.app](https://nickdevs.vercel.app)
 
----
+## Design
 
-## ✨ Features
+Editorial-engineer layout: a full-width hero with a positioning line and clear CTAs, selected work featured first in a two-column grid, earlier projects in a quiet archive list, then experience, skills, certifications, education, and contact. Warm-stone palette with a teal accent, PT Serif headings, Geist body text, light/dark themes, and a single static background. One subtle entrance animation, no decorative background effects.
 
-### 🎨 Visual & Animation
-- **Animated Ambient Background** — Multi-layered background with gradient orbs, floating code symbols, geometric shapes, constellation dots, and particles that drift and pulse
-- **Dark / Light Theme** — Full theme support with localStorage persistence, system preference detection, and zero-flash inline script
-- **Smooth Animations** — Framer Motion powered fade-ins, reveals, scale-ins, slides, and staggered reveal effects
-- **Custom Scrollbar** — Styled scrollbar that matches the theme
-
-### 🧭 Navigation
-- **Floating Navigation Menu** — Scrollspy-driven floating menu that highlights the current section, with smooth anchor scrolling
-- **Back to Top** — Floating button that appears on scroll
-
-### 💼 Portfolio
-- **Project Cards** — Rich project entries with cover images, tech stack badges, expandable descriptions, and live demo links
-- **Image Gallery Modal** — Fullscreen modal with keyboard navigation (arrow keys + ESC), swipe support, and thumbnail dots
-- **15 Projects** — Showcasing work across Laravel, Next.js, React, PHP, and more
-
-### 🧩 Sections
-- **Profile** — Personal info, profile picture, and social links (GitHub, LinkedIn, Email, CV download)
-- **Experience** — Timeline with company details and responsibilities
-- **Education** — Academic background with institution and degree info
-- **Tech Stacks** — Categorized skills with interactive badge chips
-- **Certifications** — Certification cards with issuer details
-- **News & Publications** — News and publication entries (as featured sections)
-
-### 🔧 Technical
-- Fully responsive (mobile, tablet, desktop)
-- TypeScript throughout
-- SEO optimized with Open Graph and Twitter cards
-- Vercel Analytics integration
-- Optimized WebP images with Next.js Image component
-
----
-
-## Tech Stack
-
-| Category | Technologies |
-|----------|-------------|
-| **Framework** | [Next.js 16](https://nextjs.org/) (App Router) |
-| **UI Library** | [React 19](https://react.dev/) |
-| **Language** | [TypeScript](https://www.typescriptlang.org/) |
-| **Styling** | [Tailwind CSS 3](https://tailwindcss.com/) |
-| **Animations** | [Framer Motion](https://www.framer.com/motion/) |
-| **Icons** | [Lucide React](https://lucide.dev/) |
-| **Analytics** | [Vercel Analytics](https://vercel.com/analytics) |
-| **Fonts** | Geist (sans), PT Serif (serif) |
-
----
-
-## Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/nick0221/portfolio-v4.1.git
-cd portfolio-v4.1
-
-# Install dependencies
-npm install
-
-# Run development server
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
----
-
-## Build for Production
-
-```bash
-npm run build
-npm run start
-```
-
-Deploy to [Vercel](https://vercel.com/) or any Next.js-compatible hosting.
-
----
-
-## Project Structure
+## Structure
 
 ```
 src/
-├── app/
-│   ├── globals.css        # Global styles, CSS variables, animations
-│   ├── layout.tsx         # Root layout with ThemeProvider, footer, nav
-│   └── page.tsx           # Main page with all sections
-├── components/
-│   ├── AmbientBackground  # Animated multi-layer background
-│   ├── BackToTop          # Floating scroll-to-top button
-│   ├── FloatingMenu       # Scrollspy floating navigation
-│   ├── GalleryModal       # Fullscreen image gallery
-│   ├── ThemeProvider      # Dark/light theme context provider
-│   ├── motion/            # Animation wrappers (FadeIn, Reveal, ScaleIn, Slide, StaggerReveal)
-│   ├── logo/              # NickDevs SVG logo (light + dark)
-│   └── *-entry.tsx        # Section components (profile, experience, education, portfolio, etc.)
-├── data/
-│   ├── aboutme.ts         # Personal information
-│   ├── portfolio.ts       # Portfolio project entries
-│   ├── experience.ts      # Work experience
-│   ├── education.ts       # Academic background
-│   ├── technical-skills.ts # Skills by category
-│   ├── certification.ts   # Certifications
-│   ├── news.ts            # News entries
-│   ├── publication.ts     # Publications
-│   ├── section-order.ts   # Section ordering configuration
-│   └── title-description.ts # Custom metadata
-└── lib/
-    └── constants.ts       # Shared constants (e.g., blur placeholder)
+  app/
+    layout.tsx        # Fonts, metadata, JSON-LD, theme bootstrap, analytics
+    page.tsx          # Hero + all sections + footer (server component)
+    globals.css       # Design tokens (light/dark), base styles, static background
+    robots.ts         # /robots.txt
+    sitemap.ts        # /sitemap.xml
+  components/
+    Nav.tsx           # Sticky nav, scrollspy, mobile menu, theme toggle (client)
+    WorkGrid.tsx      # Selected work grid + archive list + gallery state (client)
+    GalleryModal.tsx  # Fullscreen gallery with keyboard/swipe navigation (client)
+    ContactForm.tsx   # Formspree contact form (client)
+    ThemeProvider.tsx # Theme toggle context
+  data/
+    aboutme.ts        # Name, headline, description, links, availability
+    portfolio.ts      # Projects; set `featured: true` for the Selected Work grid
+    experience.ts     # Work history
+    technical-skills.ts
+    certification.ts
+    education.ts
+    section-order.ts  # Section ids/labels/order used by the nav
+    title-description.ts # SEO title/description
+  lib/constants.ts    # SITE_URL, blur placeholder
 ```
 
----
+All content lives in `src/data/`. Project images go in `public/project-images/{name}/` as `.webp` and are referenced from `src/data/portfolio.ts`.
 
-## Customization
+## Development
 
-All portfolio content is driven by data files in `src/data/`:
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run lint
+npm run build    # static output, deployable to Vercel as-is
+```
 
-- **Projects** → `src/data/portfolio.ts`
-- **Experience** → `src/data/experience.ts`
-- **Skills** → `src/data/technical-skills.ts`
-- **Personal Info** → `src/data/aboutme.ts`
-- **Section Order** → `src/data/section-order.ts`
-- **Metadata** → `src/data/title-description.ts`
+## Deploying to Vercel
 
-Add project images to `public/project-images/{project-name}/` and reference them in the portfolio data.
-
----
+Push the repo and import it in Vercel; the default Next.js preset works with no extra configuration. Change the production domain in `src/lib/constants.ts` (`SITE_URL`) and update `metadataBase`/OG URLs accordingly if you move off `nickdevs.vercel.app`.
 
 ## License
 
-This project is open-source and available under the [MIT License](LICENSE).
-
----
-
-## Demo
-
-Visit the live site: [https://nickdevs.vercel.app](https://nickdevs.vercel.app/)
+MIT — see [LICENSE](LICENSE).

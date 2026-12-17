@@ -1,35 +1,35 @@
 export enum Section {
-  Education = "Education",
+  Work = "Work",
   Experience = "Experience",
-  Portfolio = "Portfolio",
-  technical = "Techstacks",
+  Skills = "Skills",
   Certification = "Certification",
+  Education = "Education",
   Contact = "Contact",
 }
 
 export const sectionOrder = [
-  Section.Education,
+  Section.Work,
   Section.Experience,
-  Section.technical,
-  Section.Portfolio,
+  Section.Skills,
   Section.Certification,
+  Section.Education,
   Section.Contact,
 ];
 
 export const sectionIds: Record<Section, string> = {
-  [Section.Education]: "education",
+  [Section.Work]: "work",
   [Section.Experience]: "experience",
-  [Section.technical]: "techStacks",
-  [Section.Portfolio]: "portfolio",
+  [Section.Skills]: "skills",
   [Section.Certification]: "certifications",
+  [Section.Education]: "education",
   [Section.Contact]: "contact",
 };
 
 export const sectionLabels: Record<Section, string> = {
-  [Section.Education]: "Education",
+  [Section.Work]: "Work",
   [Section.Experience]: "Experience",
-  [Section.technical]: "Tech Stacks",
-  [Section.Portfolio]: "Portfolio",
+  [Section.Skills]: "Skills",
   [Section.Certification]: "Certifications",
+  [Section.Education]: "Education",
   [Section.Contact]: "Contact",
 };
