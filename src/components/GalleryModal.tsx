@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
@@ -15,7 +15,7 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
   const [[index, direction], setPage] = useState([0, 0]);
   const [loading, setLoading] = useState(true);
 
-  // â”€â”€ Swipe / drag state â”€â”€
+  // ── Swipe / drag state ──
   const dragState = useRef({
     isDragging: false,
     startX: 0,
@@ -37,7 +37,7 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
     [images.length]
   );
 
-  // â”€â”€ Swipe / drag handlers â”€â”€
+  // ── Swipe / drag handlers ──
   const handleDragStart = useCallback(
     (clientX: number, isTouch: boolean) => {
       dragState.current = {
@@ -111,7 +111,7 @@ export function GalleryModal({ images, onClose }: GalleryModalProps) {
     return () => window.removeEventListener("keydown", handler);
   }, [onClose, paginate]);
 
-  // â”€â”€ Focus trap â”€â”€
+  // ── Focus trap ──
   const modalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

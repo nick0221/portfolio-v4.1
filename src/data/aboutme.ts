@@ -17,7 +17,7 @@ export const aboutMe: AboutMe = {
   title: "Full Stack Web Developer & DevOps Enthusiast",
   headline: "I build Laravel backends and Next.js frontends that stay fast and maintainable.",
   description:
-    "Full-stack web developer with over a decade of experience designing and building modern web applications â€” from Laravel management systems to Next.js marketing sites â€” with a focus on performance, usability, and clean architecture.",
+    "Full-stack web developer with over a decade of experience designing and building modern web applications — from Laravel management systems to Next.js marketing sites — with a focus on performance, usability, and clean architecture.",
   email: "nick022190@gmail.com",
   imageUrl: "/profile-pic-v2.webp",
   githubUsername: "nick0221",
