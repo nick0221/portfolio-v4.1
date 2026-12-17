@@ -17,7 +17,26 @@ const SECTION_LINES: Record<string, string> = {
 };
 const REACT_SECTIONS = ["top", "work", "experience", "skills", "certifications", "education", "contact"];
 
+const THROW_LINES = ["hey!!", "ow!", "not cool!", "rude!"];
+
 type Mode = "fall" | "perch" | "walk" | "hop" | "idle" | "drag" | "thrown";
+type Emotion = "normal" | "happy" | "angry" | "excited" | "amused";
+
+const FACES: Record<Emotion, string> = {
+  normal: "O",
+  happy: "^_^",
+  angry: ">:(",
+  excited: "*o*",
+  amused: "xD",
+};
+
+const HEAD_TONE: Record<Emotion, string> = {
+  normal: "",
+  happy: "",
+  angry: "text-red-500 dark:text-red-400",
+  excited: "text-amber-500 dark:text-amber-400",
+  amused: "",
+};
 
 /**
  * ASCII stickman (head `O`, body `<>`). Falls onto the hero name on load,
@@ -29,6 +48,7 @@ export function Stickman() {
   const charRef = useRef<HTMLDivElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
   const [bubble, setBubble] = useState<string | null>(null);
+  const [emotion, setEmotion] = useState<Emotion>("normal");
 
   useEffect(() => {
     const el = charRef.current;
@@ -101,6 +121,21 @@ export function Stickman() {
       bubbleTimer = window.setTimeout(() => setBubble(null), ms);
     };
 
+    // Emotions: `ms` = auto-revert to normal after that long; 0 = hold until changed.
+    let emotionTimer = 0;
+    let curEmotion: Emotion = "normal";
+    const feel = (em: Emotion, ms = 0) => {
+      curEmotion = em;
+      setEmotion(em);
+      window.clearTimeout(emotionTimer);
+      if (ms > 0) {
+        emotionTimer = window.setTimeout(() => {
+          curEmotion = "normal";
+          setEmotion("normal");
+        }, ms);
+      }
+    };
+
     const ground = () => window.innerHeight - 18;
     const vw = () => window.innerWidth;
     const pickX = () => rand(22, vw() - 22);
@@ -139,6 +174,7 @@ export function Stickman() {
       const onPerch = mode === "perch";
       const ty = onPerch ? y : ground();
       startHop(x, ty, 520, 54);
+      feel("amused", 2000);
       say(POKE_LINES[Math.floor(Math.random() * POKE_LINES.length)], 1100);
       nextLineAt = performance.now() + 4500;
     };
@@ -183,6 +219,7 @@ export function Stickman() {
       } else {
         startHop(side, ground(), 760, 120);
       }
+      feel("excited", 2200);
       say(SECTION_LINES[id] ?? id, 2200);
       nextLineAt = now + 5000;
     };
@@ -207,11 +244,16 @@ export function Stickman() {
         wasPerch: mode === "perch",
         id: e.pointerId,
       };
-      el.setPointerCapture(e.pointerId);
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        // Older browsers: window-level move/up listeners still track the drag.
+      }
       mode = "drag";
       vx = 0;
       vy = 0;
       spinVel = 0;
+      feel("excited");
       say(DRAG_LINES[Math.floor(Math.random() * DRAG_LINES.length)], 1400);
       nextLineAt = performance.now() + 4500;
       e.preventDefault();
@@ -219,6 +261,7 @@ export function Stickman() {
 
     const onPointerMove = (e: PointerEvent) => {
       if (mode !== "drag" || e.pointerId !== grab.id) return;
+      e.preventDefault();
       const now = performance.now();
       const dt = Math.max(8, now - grab.lt) / 1000;
       const mx = e.clientX - grab.lx;
@@ -262,6 +305,10 @@ export function Stickman() {
       if (cancelled) {
         vx *= 0.2;
         vy *= 0.2;
+      } else {
+        feel("angry", 4200);
+        say(THROW_LINES[Math.floor(Math.random() * THROW_LINES.length)], 1600);
+        nextLineAt = performance.now() + 5200;
       }
     };
     const onPointerUp = (e: PointerEvent) => endDrag(e, false);
@@ -275,13 +322,14 @@ export function Stickman() {
       vx = rand(-160, 160);
       vy = -rand(900, 1150);
       spinVel = rand(-360, 360);
+      feel("excited", 1600);
       e.preventDefault();
     };
 
     el.addEventListener("pointerdown", onPointerDown);
-    el.addEventListener("pointermove", onPointerMove);
-    el.addEventListener("pointerup", onPointerUp);
-    el.addEventListener("pointercancel", onPointerCancel);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerCancel);
     window.addEventListener("keydown", onJumpKey);
 
     let raf = 0;
@@ -306,6 +354,7 @@ export function Stickman() {
           if (canPerch) {
             mode = "perch";
             modeStart = now;
+            feel("happy", 2600);
             say("hi!", 2000);
             nextLineAt = now + 3600;
           } else {
@@ -406,6 +455,7 @@ export function Stickman() {
         startleAt = now;
         const away = x >= ptr.x ? 1 : -1;
         startHop(x + away * rand(70, 130), ground(), 560, 70);
+        feel("excited", 1400);
         say(STARTLE_LINES[Math.floor(Math.random() * STARTLE_LINES.length)], 1100);
         nextLineAt = now + 4500;
       }
@@ -421,6 +471,7 @@ export function Stickman() {
       if (now >= nextLineAt) {
         say(LINES[lineIx++ % LINES.length], 1600);
         nextLineAt = now + rand(4200, 7600);
+        if (curEmotion === "normal") feel("amused", 1800);
       }
 
       draw();
@@ -431,15 +482,16 @@ export function Stickman() {
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(bubbleTimer);
+      window.clearTimeout(emotionTimer);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onWindowPointerMove);
       window.removeEventListener("pointerdown", onWindowPointerMove);
       window.removeEventListener("keydown", onJumpKey);
       el.removeEventListener("pointerdown", onPointerDown);
-      el.removeEventListener("pointermove", onPointerMove);
-      el.removeEventListener("pointerup", onPointerUp);
-      el.removeEventListener("pointercancel", onPointerCancel);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
     };
   }, []);
 
@@ -457,11 +509,13 @@ export function Stickman() {
       <div
         ref={charRef}
         aria-hidden="true"
-        className="fixed left-0 top-0 z-30 cursor-grab touch-none select-none font-mono text-[17px] font-semibold leading-[0.85] tracking-[-0.08em] text-[var(--accent)] will-change-transform active:cursor-grabbing"
+        className="fixed left-0 top-0 z-30 w-[3ch] cursor-grab touch-none select-none text-center font-mono text-[17px] font-semibold leading-[0.85] tracking-[-0.08em] text-[var(--accent)] will-change-transform active:cursor-grabbing"
         style={{ opacity: 0 }}
       >
-        <span className="block text-center">O</span>
-        <span className="block">&lt;&gt;</span>
+        <span className={`block text-center ${HEAD_TONE[emotion]}`}>
+          {FACES[emotion]}
+        </span>
+        <span className="block text-center">&lt;&gt;</span>
       </div>
     </>
   );

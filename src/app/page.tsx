@@ -490,8 +490,14 @@ export default function Home() {
         </div>
       </main>
 
-      <footer className="mt-8 border-t border-[var(--border)]">
-        <div className="mx-auto flex max-w-5xl flex-col gap-5 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+      <footer className="relative mt-8 overflow-hidden border-t border-[var(--border)]">
+        <p
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 select-none whitespace-nowrap text-center font-serif text-[clamp(3.25rem,16vw,10.5rem)] font-bold leading-[0.72] tracking-tighter text-[var(--foreground)] opacity-[0.07] [mask-image:linear-gradient(to_bottom,black_10%,transparent_92%)]"
+        >
+          NICK<span className="text-[var(--accent)]">DEVS</span>
+        </p>
+        <div className="relative mx-auto flex max-w-5xl flex-col gap-5 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <a
               href="#top"
