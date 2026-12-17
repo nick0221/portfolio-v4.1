@@ -23,7 +23,6 @@ import { experienceData } from "@/data/experience";
 import technicalSkillsData from "@/data/technical-skills";
 import { certificationData } from "@/data/certification";
 import { educationData } from "@/data/education";
-import { BLUR_DATA_URL } from "@/lib/constants";
 
 // Derive years of experience from the earliest start year in experienceData.
 const startYears = experienceData.flatMap((e) =>
@@ -199,8 +198,7 @@ export default function Home() {
                     alt={aboutMe.name}
                     fill
                     priority
-                    placeholder="blur"
-                    blurDataURL={BLUR_DATA_URL}
+                    unoptimized
                     sizes="(min-width: 1024px) 300px, 256px"
                     className="object-cover"
                   />
