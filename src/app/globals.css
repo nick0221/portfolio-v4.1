@@ -15,9 +15,11 @@
   --accent-soft: #e6f4f1;
   --accent-contrast: #ffffff;
   --overlay: rgba(250, 249, 246, 0.82);
-  --glow-a: rgba(15, 118, 110, 0.10);
-  --glow-b: rgba(217, 119, 6, 0.07);
-  --grid: rgba(28, 25, 23, 0.045);
+  --glow-a: rgba(15, 118, 110, 0.16);
+  --glow-b: rgba(217, 119, 6, 0.11);
+  --glow-c: rgba(56, 189, 248, 0.07);
+  --grid: rgba(28, 25, 23, 0.04);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
 }
 
 .dark {
@@ -33,9 +35,11 @@
   --accent-soft: rgba(45, 212, 191, 0.12);
   --accent-contrast: #0f0e0d;
   --overlay: rgba(15, 14, 13, 0.82);
-  --glow-a: rgba(45, 212, 191, 0.08);
-  --glow-b: rgba(245, 158, 11, 0.05);
-  --grid: rgba(245, 243, 239, 0.04);
+  --glow-a: rgba(45, 212, 191, 0.13);
+  --glow-b: rgba(245, 158, 11, 0.08);
+  --glow-c: rgba(59, 130, 246, 0.08);
+  --grid: rgba(245, 243, 239, 0.035);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
 }
 
 html {
@@ -45,6 +49,7 @@ html {
 
 body {
   background-color: var(--background);
+  background-image: var(--grain);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   font-size: 16px;
@@ -54,20 +59,39 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Static background: two soft glows + faint grid. No animation, no JS. */
+/* Background layer 1: faint engineering grid, fading out toward the edges. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px) 0 0 / 72px 72px,
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px) 0 0 / 72px 72px;
+  mask-image: radial-gradient(120% 85% at 50% 0%, black 25%, transparent 80%);
+  -webkit-mask-image: radial-gradient(120% 85% at 50% 0%, black 25%, transparent 80%);
+}
+
+/* Background layer 2: three soft glows drifting slowly on the compositor. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -25%;
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60rem 40rem at 85% -10%, var(--glow-a), transparent 70%),
-    radial-gradient(50rem 35rem at -10% 40%, var(--glow-b), transparent 70%),
-    linear-gradient(to right, var(--grid) 1px, transparent 1px) 0 0 / 72px 72px,
-    linear-gradient(to bottom, var(--grid) 1px, transparent 1px) 0 0 / 72px 72px;
-  mask-image: linear-gradient(to bottom, black, transparent 85%);
-  -webkit-mask-image: linear-gradient(to bottom, black, transparent 85%);
+    radial-gradient(32% 32% at 24% 22%, var(--glow-a), transparent 70%),
+    radial-gradient(28% 28% at 80% 10%, var(--glow-b), transparent 70%),
+    radial-gradient(30% 30% at 66% 76%, var(--glow-c), transparent 70%);
+  animation: drift 36s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes drift {
+  0% { transform: translate3d(-3%, -2%, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(2%, 3%, 0) rotate(4deg) scale(1.06); }
+  100% { transform: translate3d(4%, -3%, 0) rotate(-3deg) scale(1.02); }
 }
 
 .font-serif {
