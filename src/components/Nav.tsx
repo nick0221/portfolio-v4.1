@@ -102,7 +102,9 @@ export function Nav() {
         <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={toggleTheme}
+            onClick={(e) =>
+              toggleTheme({ x: e.clientX, y: e.clientY })
+            }
             aria-label="Toggle color theme"
             className="rounded-lg p-2 text-[var(--foreground-secondary)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
           >

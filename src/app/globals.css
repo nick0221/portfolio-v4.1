@@ -171,3 +171,20 @@ section[id] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Theme toggle: the new palette wipes out from the button, no cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: theme-wipe 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes theme-wipe {
+  from { clip-path: circle(0% at var(--wipe-x, 50%) var(--wipe-y, 50%)); }
+  to { clip-path: circle(150% at var(--wipe-x, 50%) var(--wipe-y, 50%)); }
+}
+
