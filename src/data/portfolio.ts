@@ -47,10 +47,10 @@ export const portfolioData: Portfolio[] = [
       "Set above a private cove on the edge of Cap Ferrat Bay, Aurelia pairs quiet modern architecture with the warmth of a private residence.",
     technologies: ["Vire", "TypeScript", "React", "GSAP", "Three.js", "Framer motion", "Tailwind CSS"],
     projectUrl: "https://explore-aurelia.vercel.app/",
-    imageUrl: "/project-images/aurelia/aurelia.webp",
+    imageUrl: "/project-images/aurelia/1.webp",
     projectGallery: [
       {
-        urlImage: "/project-images/aurelia/aurelia.webp",
+        urlImage: "/project-images/aurelia/1.webp",
         label: "Home Page",
       },
        
